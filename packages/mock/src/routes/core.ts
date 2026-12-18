@@ -761,7 +761,7 @@ export const routes: Route[] = [
 
   // 캘린더
   get('calendar/status', gStatus),
-  get('calendar/google/auth-url', { url: '/cal/google?code=demo-code&state=demo-state' }),
+  get('calendar/google/auth-url', () => ({ url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/cal/google?code=demo-code&state=demo-state` })),
   post('calendar/google/connect', () => {
     gState = { google: true, calendarId: CAL_ID };
     return { account: 'ak.hq.calendar@example.com', calendarId: CAL_ID };

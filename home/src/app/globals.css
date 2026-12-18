@@ -156,11 +156,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .demo-fold:hover { color: var(--tx); border-color: #c9ced6; }
 /* 접었을 때 왼쪽 아래 플로팅 단추 */
 .demo-float {
-  position: fixed; left: 20px; bottom: 20px; z-index: 50; display: inline-flex; align-items: center; gap: 6px;
+  position: fixed; left: 20px; bottom: 20px; z-index: 50; touch-action: none; user-select: none; cursor: grab; display: inline-flex; align-items: center; gap: 6px;
   background: var(--ink); color: #fff; border: 0; border-radius: 999px; padding: 10px 14px 10px 16px;
   font-size: 14px; box-shadow: 0 10px 30px -8px rgba(18, 22, 28, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
   animation: demo-pop 0.2s ease;
 }
+.demo-float[style] { bottom: auto; }
+.demo-float.pending { visibility: hidden; }
+.demo-float:active { cursor: grabbing; }
+.df-grip { fill: rgba(255, 255, 255, 0.45); margin-right: 2px; }
+/* 끄는 동안 iframe 이 마우스를 가져가지 않게 */
+body.demo-dragging iframe { pointer-events: none; }
+body.demo-dragging { cursor: grabbing; user-select: none; }
 .demo-float b { font-weight: 700; letter-spacing: -0.02em; }
 .demo-float span { color: rgba(255, 255, 255, 0.6); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .demo-float:hover { background: var(--acc); }

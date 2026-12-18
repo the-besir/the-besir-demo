@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build:site",
+  "outputDirectory": "home/out",
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/owner/sign/:token", "destination": "/owner/sign/demo-token" }],
+  "headers": [{ "source": "/hq/office/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }]
+}

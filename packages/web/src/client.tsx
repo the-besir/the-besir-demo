@@ -1,6 +1,10 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { installDemoFetch } from './demo-fetch';
+
+// 데모: /api/* 를 브라우저 안의 가짜 데이터로 답한다 (packages/web/src/demo-fetch.ts)
+installDemoFetch();
 
 export class ApiError extends Error {
   constructor(

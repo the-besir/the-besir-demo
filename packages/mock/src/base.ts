@@ -71,12 +71,28 @@ export const pick = <T>(seed: string, list: readonly T[]): T => list[Math.floor(
 export const dayWeight = (d: string) => [1.25, 0.82, 0.86, 0.9, 0.97, 1.18, 1.35][new Date(`${d}T00:00:00Z`).getUTCDay()];
 
 // ── 그림 ────────────────────────────────────────────────
+const IMG_COLORS = ['#e8590c', '#c2410c', '#b45309', '#a16207', '#be123c', '#9f1239', '#7c2d12', '#334155', '#0f766e', '#1d4ed8'];
+const escXml = (t: string) => t.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
 /**
- * 데모 그림 주소. /api/_img/<seed> 가 색 · 글자가 들어간 SVG 를 그려 준다(packages/web/src/bff.ts).
+ * 데모 그림: 색 · 글자가 들어간 SVG 를 data: 주소로 바로 만든다 (서버 없이 정적 사이트에서도 보이게).
  * 디자이너가 실제 사진으로 바꾸기 쉽게 한곳에서 만든다.
  */
-export const img = (seed: string, label = '', w = 800, h = 800) =>
-  `/api/_img/${encodeURIComponent(seed)}?w=${w}&h=${h}${label ? `&l=${encodeURIComponent(label)}` : ''}`;
+export const img = (seed: string, label = '', w = 800, h = 800) => {
+  let n = 0;
+  for (const c of seed) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  const a = IMG_COLORS[n % IMG_COLORS.length];
+  const b = IMG_COLORS[(n >> 3) % IMG_COLORS.length];
+  const m = Math.min(w, h);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>` +
+    `<rect width="100%" height="100%" fill="url(#g)"/>` +
+    `<circle cx="${w * 0.78}" cy="${h * 0.22}" r="${m * 0.18}" fill="#fff" opacity=".12"/>` +
+    `<circle cx="${w * 0.15}" cy="${h * 0.85}" r="${m * 0.28}" fill="#fff" opacity=".08"/>` +
+    `<text x="50%" y="50%" fill="#fff" font-family="Pretendard, Apple SD Gothic Neo, sans-serif" font-size="${Math.round(m / 12)}" font-weight="700" text-anchor="middle" dominant-baseline="middle">${escXml(label || '안성깍두기')}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
 
 // ── 매장 ────────────────────────────────────────────────
 export type StoreType = 'DIRECT' | 'FRANCHISE' | 'PARTNER';

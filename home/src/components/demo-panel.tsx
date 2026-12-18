@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ENTRIES, type Entry } from '../lib';
 
 const KEY = 'demo.panel';
@@ -80,16 +80,102 @@ export function DemoPanel({
         </div>
       </aside>
 
-      {!open && (
-        <button className="demo-float" onClick={() => onOpen(true)} title="데모 패널 펼치기">
-          <b>더비서</b>
-          <span>데모</span>
-          <Chevron />
-        </button>
-      )}
+      {!open && <DemoFloat onOpen={() => onOpen(true)} />}
     </>
   );
 }
+
+const POS_KEY = 'demo.float.pos';
+const MARGIN = 12;
+
+/**
+ * 패널을 접었을 때 뜨는 '더비서 데모' 단추. 끌어서 화면 어디로든 옮길 수 있고(자리는 기억), 그냥 누르면 패널이 펼쳐진다.
+ * 끄는 동안에는 화면(iframe)이 마우스를 가져가지 않게 body 에 demo-dragging 을 붙인다.
+ */
+function DemoFloat({ onOpen }: { onOpen: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const drag = useRef<{ dx: number; dy: number; sx: number; sy: number; moved: boolean } | null>(null);
+
+  const clamp = (x: number, y: number) => {
+    const el = ref.current;
+    const w = el?.offsetWidth ?? 140;
+    const h = el?.offsetHeight ?? 44;
+    return {
+      x: Math.min(Math.max(MARGIN, x), window.innerWidth - w - MARGIN),
+      y: Math.min(Math.max(MARGIN, y), window.innerHeight - h - MARGIN),
+    };
+  };
+
+  // 처음 자리: 기억해 둔 곳, 없으면 왼쪽 아래
+  useEffect(() => {
+    let p: { x: number; y: number } | null = null;
+    try {
+      p = JSON.parse(localStorage.getItem(POS_KEY) ?? 'null');
+    } catch {}
+    const h = ref.current?.offsetHeight ?? 44;
+    setPos(clamp(p?.x ?? 20, p?.y ?? window.innerHeight - h - 20));
+    const onResize = () => setPos((q) => (q ? clamp(q.x, q.y) : q));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const down = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    document.body.classList.add('demo-dragging');
+  };
+  const move = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+    d.moved = true;
+    setPos(clamp(e.clientX - d.dx, e.clientY - d.dy));
+  };
+  const up = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    document.body.classList.remove('demo-dragging');
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!d) return;
+    if (d.moved) {
+      const r = e.currentTarget.getBoundingClientRect();
+      localStorage.setItem(POS_KEY, JSON.stringify({ x: r.left, y: r.top }));
+    } else onOpen();
+  };
+
+  return (
+    <button
+      ref={ref}
+      className={`demo-float ${pos ? '' : 'pending'}`}
+      style={pos ? { left: pos.x, top: pos.y } : undefined}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      title="누르면 데모 패널이 펼쳐져요 · 끌어서 옮길 수 있어요"
+    >
+      <Grip />
+      <b>더비서</b>
+      <span>데모</span>
+      <Chevron />
+    </button>
+  );
+}
+
+const Grip = () => (
+  <svg className="df-grip" width="10" height="16" viewBox="0 0 10 16" aria-hidden>
+    {[3, 8, 13].map((y) => (
+      <g key={y}>
+        <circle cx="2.5" cy={y} r="1.3" />
+        <circle cx="7.5" cy={y} r="1.3" />
+      </g>
+    ))}
+  </svg>
+);
 
 const Chevron = ({ left }: { left?: boolean }) => (
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden style={{ transform: left ? 'rotate(180deg)' : undefined }}>

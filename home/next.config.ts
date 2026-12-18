@@ -7,22 +7,28 @@ import type { NextConfig } from 'next';
  * - /app/owner 점주 웹앱 (휴대폰 화면 크기)
  * - /hq/*     본사 콘솔(admin, 14001)로 넘김
  * - /owner/*  점주 포털(portal, 14002)로 넘김
- * 배포할 때는 HQ_URL · OWNER_URL 에 각 앱 주소를 넣는다.
+ * 개발(pnpm dev)에서는 위처럼 넘기고, 배포(pnpm build:site)는 세 앱을 정적 파일로 만들어
+ * home/out 아래에 hq · owner 폴더로 합친다 (scripts/build-site.mjs). Vercel 프로젝트는 하나.
  */
 const HQ = (process.env.HQ_URL ?? 'http://localhost:14001').replace(/\/$/, '');
 const OWNER = (process.env.OWNER_URL ?? 'http://localhost:14002').replace(/\/$/, '');
 
+const EXPORT = !!process.env.DEMO_EXPORT;
+
 const nextConfig: NextConfig = {
   // 디자이너 화면에 개발 표시(N)가 겹치지 않게
   devIndicators: false,
-  async rewrites() {
-    return [
+  output: EXPORT ? 'export' : undefined,
+  ...(EXPORT ? {} : { rewrites }),
+};
+
+async function rewrites() {
+  return [
       { source: '/hq', destination: `${HQ}/hq` },
       { source: '/hq/:path*', destination: `${HQ}/hq/:path*` },
       { source: '/owner', destination: `${OWNER}/owner` },
-      { source: '/owner/:path*', destination: `${OWNER}/owner/:path*` },
-    ];
-  },
-};
+    { source: '/owner/:path*', destination: `${OWNER}/owner/:path*` },
+  ];
+}
 
 export default nextConfig;

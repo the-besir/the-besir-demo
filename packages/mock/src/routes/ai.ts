@@ -550,7 +550,7 @@ const SEED_CHAT: [string, ChatStatus, string, ChatAction | null, string | null, 
     'DONE',
     '이렇게 써 봤어요. 리뷰 화면에서 바로 고쳐 올릴 수 있어요.\n\n"소중한 의견 감사합니다, 고객님. 쭈꾸미가 질기게 느껴지셨다니 정말 죄송해요. 말씀 주신 날 조리 시간을 다시 확인하고 직원 교육을 마쳤어요. 다음 방문 때 꼭 더 맛있는 쭈꾸미로 보답하겠습니다. - 안성깍두기 천안불당점 드림"',
     null,
-    '/reviews',
+    '/mkt/reply',
     [],
     -4,
     8,
@@ -651,7 +651,7 @@ const SEED_CHAT: [string, ChatStatus, string, ChatAction | null, string | null, 
     'DONE',
     '어제 리뷰는 모두 27개예요.\n\n- 네이버 플레이스 19개 · 평균 4.8점\n- 배민 6개 · 평균 4.6점\n- 쿠팡이츠 2개 · 평균 5.0점\n\n답글을 기다리는 리뷰가 6개 있어요. 리뷰 화면에서 AI 답글 초안을 한 번에 만들 수 있어요.',
     null,
-    '/reviews',
+    '/mkt/reply',
     [],
     -1,
     18,
@@ -673,7 +673,7 @@ const SEED_CHAT: [string, ChatStatus, string, ChatAction | null, string | null, 
     'DONE',
     '오늘 14시 마감 기준으로 아직 발주하지 않은 매장은 3곳이에요.\n\n- 수원인계점 (어제도 미발주)\n- 오산세교점\n- 아산배방점\n\n점주님께 알림톡으로 발주 안내를 보낼까요? "발주 안내 보내줘"라고 말씀해 주세요.',
     null,
-    '/orders',
+    '/logi',
     [],
     0,
     9,
@@ -776,7 +776,7 @@ function answerFor(t: string): Omit<ChatItem, 'id' | 'text' | 'createdAt'> {
     return { ...base, status: 'DONE', link: '/sales?tab=daily', answer: salesAnswer() };
   }
   if (/리뷰/.test(t))
-    return { ...base, status: 'DONE', link: '/reviews', answer: '최근 7일 리뷰는 184개 · 평균 4.7점이에요.\n\n- 좋은 말: "쭈꾸미가 탱글해요", "깍두기볶음밥 꼭 드세요", "직원분이 친절해요"\n- 아쉬운 말: "웨이팅이 길어요", "양념이 조금 매워요"\n\n답글 기다리는 리뷰 6개는 리뷰 화면에서 초안을 만들어 둘게요.' };
+    return { ...base, status: 'DONE', link: '/mkt/reply', answer: '최근 7일 리뷰는 184개 · 평균 4.7점이에요.\n\n- 좋은 말: "쭈꾸미가 탱글해요", "깍두기볶음밥 꼭 드세요", "직원분이 친절해요"\n- 아쉬운 말: "웨이팅이 길어요", "양념이 조금 매워요"\n\n답글 기다리는 리뷰 6개는 리뷰 화면에서 초안을 만들어 둘게요.' };
   if (/뉴스|소식/.test(t))
     return {
       ...base,
@@ -815,10 +815,10 @@ function runChat(id: string): ChatItem {
   it.doneAt = new Date().toISOString();
   if (a?.kind === 'order') {
     it.answer = `${a.storeName.replace('안성깍두기 ', '')} 발주를 넣었어요. 품목 ${a.items.length}개 · 합계 ${won(a.items.reduce((t, i) => t + (PRODUCTS.find((p) => p.id === i.productId)?.price ?? 0) * i.qty, 0))}. 발주 번호 PO-${ymd().replace(/-/g, '')}-${rint(id, 100, 999)}`;
-    it.link = '/orders';
+    it.link = '/logi';
   } else if (a?.kind === 'calendar') {
     it.answer = `캘린더에 '${a.title}' 일정을 넣었어요 (${a.start.replace('T', ' ')}).`;
-    it.link = '/calendar';
+    it.link = '/cal';
   } else it.answer = it.answer ?? '처리했어요.';
   return it;
 }
