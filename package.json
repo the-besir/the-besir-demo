@@ -1,0 +1,21 @@
+{
+  "name": "the-besir-erp-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "더 비서 ERP 데모 — 안성깍두기 본사 콘솔(admin) · 점주 포털(portal) 화면을 서버 없이 하드코딩 데이터로 띄운다",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=home --filter=admin --filter=portal",
+    "build": "turbo run build",
+    "start": "turbo run start --filter=home --filter=admin --filter=portal",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "turbo": "^2.5.0",
+    "typescript": "^5.7.3"
+  }
+}

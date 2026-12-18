@@ -1,0 +1,9 @@
+packages:
+  - home
+  - admin
+  - portal
+  - packages/*
+
+onlyBuiltDependencies:
+  - sharp
+  - esbuild

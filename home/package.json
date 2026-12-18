@@ -1,0 +1,24 @@
+{
+  "name": "home",
+  "version": "0.1.0",
+  "private": true,
+  "description": "데모 안내 화면(14000). 본사 웹 · 본사 앱 · 점주 웹앱을 고르고, /hq · /owner 는 각 앱으로 넘긴다",
+  "scripts": {
+    "dev": "next dev --port 14000",
+    "build": "next build",
+    "start": "next start --port 14000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.2.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@the-besir/config": "workspace:*",
+    "@types/node": "^22.10.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.7.3"
+  }
+}
