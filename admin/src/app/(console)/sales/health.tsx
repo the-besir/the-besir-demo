@@ -5,7 +5,11 @@ import { K } from './ui';
 import { SkCards, SkKpis, SkWrap } from '@the-besir/ui';
 
 /* ===== 매장 진단 (기존 salesHealth): 같은 매장 전년 대비 · 발주/매출(원가율) · 발주 간격 · 매출 규모로 위험 매장을 먼저 찾기 ===== */
-export function SalesHealth({ data }: { data: SalesData }) {
+/**
+ * 매장 진단 계산 (1차 · 2차가 같이 쓴다). 불러오는 중이면 undefined.
+ * 점수 100에서 깎는다: 3개월 전년 대비 · 발주/매출(원가율) · 지난달 매출 규모 · 마지막 발주
+ */
+export function healthModel(data: SalesData) {
   const now = ymNow();
   const yms = [3, 2, 1].map((i) => addYm(now, -i));
   const prevY = (ym: string) => Number(ym.slice(0, 4)) - 1 + ym.slice(4);
@@ -15,13 +19,7 @@ export function SalesHealth({ data }: { data: SalesData }) {
   yms.forEach((ym) => data.days(ym));
   const loading = years.map((y) => data.monthly(y)).some((m) => m === undefined) || !data.stores || orders === undefined;
   const open = (data.stores || []).filter((s) => s.status !== 'CLOSED');
-  if (loading)
-    return (
-      <SkWrap label="매장 진단을 불러오는 중" className="sk-page">
-        <SkKpis n={4} />
-        <SkCards n={4} cols={1} lines={2} />
-      </SkWrap>
-    );
+  if (loading) return undefined;
   const CR: Record<string, { sales: number; cost: number }> = {};
   yms.forEach((ym) => costRows(data, ym).rows.forEach((r) => { const x = (CR[r.s.id] = CR[r.s.id] || { sales: 0, cost: 0 }); x.sales += r.sales || 0; x.cost += r.cost || 0; }));
   const tot = Object.values(CR).filter((x) => x.sales > 0);
@@ -53,9 +51,23 @@ export function SalesHealth({ data }: { data: SalesData }) {
       if (lastM != null && lastM < 1200) { score -= 15; why.push('지난달 매출 ' + fmt(Math.round(lastM)) + '만 원' + ' (월 1,200만 원 미만)'); todo.push('손익분기 점검 · 폐점 위험 관리'); }
       if (gap != null && gap >= 10) { score -= 15; why.push('마지막 발주 ' + gap + '일 전'); todo.push('발주 안 하는 이유 확인'); }
       if (s.type === 'DIRECT' || /본점/.test(s.name)) todo.length = Math.min(todo.length, 1);
-      return { s, yoy, lastYoy, lastM, ratio, gap, score: Math.max(0, score), why, todo };
+      return { s, yoy, lastYoy, lastM, ratio, gap, score: Math.max(0, score), why, todo, c3, p3 };
     })
     .sort((a, b) => a.score - b.score);
+  return { R, avgR, yms };
+}
+export type HealthRow = NonNullable<ReturnType<typeof healthModel>>['R'][number];
+
+export function SalesHealth({ data }: { data: SalesData }) {
+  const H = healthModel(data);
+  if (!H)
+    return (
+      <SkWrap label="매장 진단을 불러오는 중" className="sk-page">
+        <SkKpis n={4} />
+        <SkCards n={4} cols={1} lines={2} />
+      </SkWrap>
+    );
+  const { R, avgR, yms } = H;
   if (!R.length) return <div className="empty">매장 데이터가 없어요</div>;
   const lv = (sc: number) => (sc >= 85 ? ['양호', 'grn'] : sc >= 65 ? ['주의', 'yel'] : ['위험', 'red']);
   const P = (v: number | null) => (v == null ? '—' : (v >= 0 ? '+' : '') + Math.round(v * 100) + '%');
