@@ -6,6 +6,12 @@ import { ENTRIES, type Entry } from '../lib';
 
 const KEY = 'demo.panel';
 
+/** 다른 화면 목록을 나누는 브랜드 (안내 화면과 같은 순서) */
+const BRANDS = [
+  { product: 'erp', name: '안성깍두기' },
+  { product: 'lite', name: '더비서 라이트' },
+] as const;
+
 /**
  * 데모 화면 왼쪽 패널: 더비서 데모로 돌아가기 · 화면 설명 · 조작 · 다른 화면.
  * 접으면 패널이 사라지고 왼쪽 아래에 '더비서 데모' 플로팅 단추가 뜬다. 펼치면 단추는 없어진다.
@@ -66,20 +72,29 @@ export function DemoPanel({
           </div>
 
           <div className="frame-label">다른 화면</div>
-          <div className="frame-links">
-            {others.map((e) => (
-              <Link key={e.key} href={e.href}>
-                <span className="fl-ic">{e.pc ? <Monitor /> : <Phone />}</span>
-                <span className="fl-tx">
-                  {e.title}
-                  <small>
-                    {e.product === 'lite' ? '라이트 · ' : ''}
-                    {e.pc ? '웹 · PC 화면' : '앱 · 휴대폰 화면'}
-                  </small>
-                </span>
-              </Link>
-            ))}
-          </div>
+          {BRANDS.map((b) => {
+            const list = others.filter((e) => e.product === b.product);
+            if (!list.length) return null;
+            return (
+              <div key={b.product} className={`fl-group ${b.product}`}>
+                <div className="fl-brand">
+                  {b.product === 'erp' ? <img src="/logo-w.png" alt="" /> : <span className="nav-lite-mark">LITE</span>}
+                  {b.name}
+                </div>
+                <div className="frame-links">
+                  {list.map((e) => (
+                    <Link key={e.key} href={e.href}>
+                      <span className="fl-ic">{e.pc ? <Monitor /> : <Phone />}</span>
+                      <span className="fl-tx">
+                        {e.title}
+                        <small>{e.pc ? '웹 · PC 화면' : '앱 · 휴대폰 화면'}</small>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </aside>
 

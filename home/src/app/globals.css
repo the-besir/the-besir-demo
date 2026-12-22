@@ -209,6 +209,13 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 .fl-tx small { font-size: 12px; font-weight: 500; color: var(--mut); }
 .frame-links a:hover .fl-ic { background: var(--acc-soft); color: var(--acc); }
 .frame-links a:hover { border-color: rgba(205, 65, 5, 0.45); color: var(--acc); }
+/* 다른 화면: 브랜드별 묶음 */
+.fl-group + .fl-group { margin-top: 16px; }
+.fl-brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--tx); margin: 0 0 8px 2px; }
+.fl-brand img { height: 16px; width: auto; display: block; filter: invert(1) hue-rotate(180deg) saturate(1.4); }
+.fl-brand .nav-lite-mark { height: 18px; padding: 0 6px; font-size: 10px; border-radius: 5px; }
+.fl-group.lite .frame-links a:hover { border-color: rgba(79, 70, 229, 0.45); color: #4f46e5; }
+.fl-group.lite .frame-links a:hover .fl-ic { background: #eef2ff; color: #4f46e5; }
 
 .frame-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 24px 20px; }
 .phone-fit { position: relative; flex: none; }
