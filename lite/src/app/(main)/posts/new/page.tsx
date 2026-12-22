@@ -21,12 +21,19 @@ export default function NewPostPage() {
 }
 
 const IDEAS = ['오늘의 메뉴', '신메뉴 출시', '이번 주 이벤트', '영업시간 안내', '단골 감사 인사', '비 오는 날 추천'];
+/** 어디에 올릴까요: 계정 */
+const PLACES: { key: 'ig' | 'th'; label: string }[] = [
+  { key: 'ig', label: '인스타그램' },
+  { key: 'th', label: '스레드' },
+];
+/** 어떻게 올릴까요: 올리는 방식 (피드 · 릴스 · 스토리는 인스타, 스레드는 스레드) */
 const CHANNELS: { key: PostChannel; needs: 'ig' | 'th'; hint: string }[] = [
   { key: 'ig', needs: 'ig', hint: '사진 · 4:5' },
   { key: 'reel', needs: 'ig', hint: '동영상' },
   { key: 'story', needs: 'ig', hint: '24시간' },
   { key: 'th', needs: 'th', hint: '글 + 사진' },
 ];
+type IgKind = 'ig' | 'reel' | 'story';
 
 function Step({ n, title, children, done }: { n: number; title: string; children: React.ReactNode; done?: boolean }) {
   return (
@@ -53,7 +60,8 @@ function Composer() {
   const [stage, setStage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [memo, setMemo] = useState(sp.get('memo') ?? '');
-  const [channels, setChannels] = useState<PostChannel[]>(['ig']);
+  const [places, setPlaces] = useState<{ ig: boolean; th: boolean }>({ ig: true, th: false });
+  const [igKinds, setIgKinds] = useState<IgKind[]>(['ig']);
   const [drafts, setDrafts] = useState<CaptionDraft[] | null>(null);
   const [writing, setWriting] = useState(false);
   const [pick, setPick] = useState(0);
@@ -69,13 +77,24 @@ function Composer() {
 
   const conns = useQuery(storeId ? `conns:${storeId}` : null, () => api.connections(storeId!));
   const connected = (k: 'ig' | 'th') => conns.data?.find((c) => c.channel === k)?.status === 'connected';
-  // 처음엔 연결된 곳(인스타 피드 · 스레드)을 모두 골라 둔다. 사장님이 한 번 고치면 그대로
+  // 처음엔 연결된 계정(인스타그램 · 스레드)을 모두 골라 둔다. 사장님이 한 번 고치면 그대로
   const touchedChannels = useRef(false);
   useEffect(() => {
     if (touchedChannels.current || !conns.data) return;
-    const L = (['ig', 'th'] as const).filter((k) => conns.data!.some((c) => c.channel === k && c.status === 'connected'));
-    if (L.length) setChannels([...L]);
+    const on = (k: 'ig' | 'th') => conns.data!.some((c) => c.channel === k && c.status === 'connected');
+    if (on('ig') || on('th')) setPlaces({ ig: on('ig'), th: on('th') });
   }, [conns.data]);
+  /** 실제로 올릴 곳 = 고른 계정 × 고른 방식 (연결된 계정만) */
+  const channels = useMemo<PostChannel[]>(
+    () => [...(places.ig && connected('ig') ? igKinds : []), ...(places.th && connected('th') ? (['th'] as const) : [])],
+    [places, igKinds, conns.data], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const togglePlace = (k: 'ig' | 'th') => {
+    touchedChannels.current = true;
+    setPlaces((p) => ({ ...p, [k]: !p[k] }));
+    // 인스타를 다시 켰는데 방식이 하나도 없으면 피드
+    if (k === 'ig' && !places.ig && !igKinds.length) setIgKinds(['ig']);
+  };
   const tpls = useQuery('post-templates', () => api.postTemplates());
   const hasVideo = media.some((m) => m.kind === 'video');
   const hasImage = media.some((m) => m.kind === 'image');
@@ -274,26 +293,23 @@ function Composer() {
             </div>
           </Step>
 
-          <Step n={4} title="어디에 올릴까요?" done={channels.length > 0}>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {CHANNELS.map((c) => {
-                const ok = connected(c.needs);
-                const on = channels.includes(c.key);
+          <Step n={4} title="어디에 올릴까요?" done={places.ig || places.th}>
+            <div className="grid grid-cols-2 gap-2">
+              {PLACES.map((p) => {
+                const ok = connected(p.key);
+                const on = ok && places[p.key];
                 return (
                   <button
-                    key={c.key}
+                    key={p.key}
                     disabled={!ok}
-                    onClick={() => {
-                      touchedChannels.current = true;
-                      setChannels((v) => (on ? v.filter((x) => x !== c.key) : [...v, c.key]));
-                    }}
+                    onClick={() => togglePlace(p.key)}
                     className={cn('rounded-xl border p-3 text-left transition disabled:opacity-45', on ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
                   >
                     <span className="flex items-center justify-between text-[14px] font-bold">
-                      {POST_CHANNEL_LABEL[c.key]}
+                      {p.label}
                       {on && <Check className="size-4 text-brand" strokeWidth={3} />}
                     </span>
-                    <span className="text-xs text-ink-3">{ok ? c.hint : '연결 필요'}</span>
+                    <span className="text-xs text-ink-3">{ok ? (conns.data?.find((c) => c.channel === p.key)?.account ?? '연결됨') : '연결 필요'}</span>
                   </button>
                 );
               })}
@@ -305,7 +321,34 @@ function Composer() {
             )}
           </Step>
 
-          <Step n={5} title="캡션" done={caption.trim().length > 0}>
+          <Step n={5} title="어떻게 올릴까요?" done={channels.length > 0}>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {CHANNELS.map((c) => {
+                const ok = connected(c.needs) && places[c.needs];
+                const on = channels.includes(c.key);
+                return (
+                  <button
+                    key={c.key}
+                    disabled={!ok}
+                    onClick={() => {
+                      touchedChannels.current = true;
+                      if (c.key === 'th') togglePlace('th');
+                      else setIgKinds((v) => (on ? v.filter((x) => x !== c.key) : [...v, c.key as IgKind]));
+                    }}
+                    className={cn('rounded-xl border p-3 text-left transition disabled:opacity-45', on ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
+                  >
+                    <span className="flex items-center justify-between text-[14px] font-bold">
+                      {POST_CHANNEL_LABEL[c.key]}
+                      {on && <Check className="size-4 text-brand" strokeWidth={3} />}
+                    </span>
+                    <span className="text-xs text-ink-3">{ok ? c.hint : c.needs === 'th' ? '스레드를 고르면' : '인스타를 고르면'}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Step>
+
+          <Step n={6} title="캡션" done={caption.trim().length > 0}>
             {!drafts && !writing && (
               <Button block size="lg" variant="soft" onClick={write} disabled={!canWrite}>
                 <Sparkles className="size-4" /> AI 로 캡션 3개 만들기
@@ -347,7 +390,7 @@ function Composer() {
             )}
           </Step>
 
-          <Step n={6} title="언제 올릴까요?">
+          <Step n={7} title="언제 올릴까요?">
             <div className="grid grid-cols-2 gap-2">
               {(['now', 'later'] as const).map((w) => (
                 <button key={w} onClick={() => setWhen(w)} className={cn('h-12 rounded-xl border text-[14px] font-bold transition', when === w ? 'border-brand bg-brand-soft/60 text-brand-ink' : 'border-line text-ink-2')}>

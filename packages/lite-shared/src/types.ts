@@ -9,6 +9,9 @@ import type { PlanKey } from './plans';
 
 export type Role = 'OWNER' | 'OPERATOR';
 
+/** 사장님 로그인 수단 */
+export type LoginProvider = 'kakao' | 'naver' | 'apple';
+
 export interface Me {
   id: string;
   name: string;
@@ -18,9 +21,26 @@ export interface Me {
   phone: string | null;
   gender: Gender | null;
   ageRange: AgeRange | null;
+  /** 이 사람에 묶인 로그인 수단 (연락처가 같으면 카카오 · 네이버가 한 사람으로 묶인다) */
+  logins: LoginProvider[];
   /** 이름 · 성별 · 연령대 · 연락처를 다 받았는지 (아니면 가입 정보 화면부터) */
   profileComplete: boolean;
   subscription: Subscription;
+  /** 처음 시작 튜토리얼 (카드 → 네이버 → 인스타 → 스레드). done 전에는 홈의 안내만 쓸 수 있다 */
+  setup: SetupState;
+}
+
+/** 튜토리얼 한 단계의 채널 상태: 매장들 중 가장 앞선 상태 (connected > challenge · needs_login > connecting > none) */
+export type SetupChannel = 'none' | 'connecting' | 'action' | 'connected';
+
+export interface SetupState {
+  /** 토스 브랜드페이에 카드를 등록했는지 */
+  card: boolean;
+  naver: SetupChannel;
+  ig: SetupChannel;
+  th: SetupChannel;
+  /** 네 단계를 다 마쳤는지 (운영자 · 심사 계정은 늘 true) */
+  done: boolean;
 }
 
 export type Gender = 'M' | 'F';
@@ -414,6 +434,10 @@ export interface AiUsageRow {
   jobs: number;
   inputTokens: number;
   outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  /** 같은 일을 종량 API 로 했다면 낼 돈 ($). 구독이라 실제로 낸 돈은 아니다 */
+  apiUsd: number;
   avgSec: number;
 }
 

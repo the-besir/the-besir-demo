@@ -6,7 +6,8 @@
  */
 import {
   PLANS,
-  TRIAL_DAYS,
+  type ConsentKind,
+  type ConsentState,
   type AiJobState,
   type Analytics,
   type CaptionDraft,
@@ -197,16 +198,35 @@ function connOf(storeId: string, channel: ChannelKey): Connection {
   return c;
 }
 
+// 데모는 모든 화면을 보여 주려고 '구독 중 · 카드 등록 · 처음 시작 완료' 상태로 시작한다
 let sub: Subscription = {
-  plan: 'pro',
-  status: 'trialing',
+  plan: 'plus',
+  status: 'active',
   cycle: 'monthly',
-  trialEndsAt: iso(now() + 9 * D),
-  currentPeriodEnd: iso(now() + 9 * D),
+  trialEndsAt: null,
+  currentPeriodEnd: iso(now() + 27 * D),
   cancelAtPeriodEnd: false,
   usage: { aiReplies: 142, aiPosts: 6, stores: 2 },
-  card: null,
+  card: { brand: '신한카드', last4: '4821' },
 };
+const payments: Payment[] = [
+  { id: 'pay2', userId: 'u1', amount: PLANS.plus.monthly, plan: 'plus', status: 'paid', paidAt: iso(now() - 3 * D), receiptUrl: null },
+  { id: 'pay1', userId: 'u1', amount: PLANS.plus.monthly, plan: 'plus', status: 'paid', paidAt: iso(now() - 34 * D), receiptUrl: null },
+];
+const consents: ConsentState[] = [
+  { kind: 'thirdParty', agreed: true, at: iso(now() - 34 * D) },
+  { kind: 'marketing', agreed: false, at: iso(now() - 34 * D) },
+];
+
+/** 데모 결제창(lib/brandpay.ts)이 카드를 '등록'했을 때 */
+export function demoRegisterCard() {
+  sub = { ...sub, card: sub.card ?? { brand: '신한카드', last4: '4821' } };
+}
+
+function setupState(): Me['setup'] {
+  const st = (ch: ChannelKey) => (conns.some((c) => c.channel === ch && c.status === 'connected') ? 'connected' : 'none') as Me['setup']['naver'];
+  return { card: !!sub.card, naver: st('naver'), ig: st('ig'), th: st('th'), done: true };
+}
 
 const profile = { name: '김온기', phone: '010-1234-5678' as string | null, gender: 'F' as Me['gender'], ageRange: '30-39' as Me['ageRange'] };
 const me = (): Me => ({
@@ -214,8 +234,10 @@ const me = (): Me => ({
   email: 'ongi@example.com',
   role: 'OWNER',
   ...profile,
+  logins: ['kakao'],
   profileComplete: !!(profile.name && profile.phone && profile.gender && profile.ageRange),
   subscription: sub,
+  setup: setupState(),
 });
 
 /* ───────── 템플릿 (운영자가 등록) ───────── */
@@ -561,12 +583,32 @@ export const demoApi: Api = {
   },
   async payments(): Promise<Payment[]> {
     await sleep(150);
-    return sub.card ? [{ id: 'pay1', userId: 'u1', amount: PLANS[sub.plan].monthly, plan: sub.plan, status: 'paid', paidAt: iso(now() - 3 * D), receiptUrl: null }] : [];
+    return payments;
   },
   async changePlan(plan, cycle) {
     await sleep(900);
-    sub = { ...sub, plan, cycle, status: plan === 'free' ? 'free' : 'active', trialEndsAt: null, currentPeriodEnd: iso(now() + (cycle === 'yearly' ? 365 : 30) * D), cancelAtPeriodEnd: false, card: { brand: '신한', last4: '4821' } };
+    const paying = plan !== 'free';
+    if (paying && (sub.status !== 'active' || cycle !== sub.cycle))
+      payments.unshift({ id: 'pay-' + uid(), userId: 'u1', amount: cycle === 'yearly' ? PLANS[plan].yearly : PLANS[plan].monthly, plan, status: 'paid', paidAt: iso(now()), receiptUrl: null });
+    sub = { ...sub, plan, cycle, status: paying ? 'active' : 'free', trialEndsAt: null, currentPeriodEnd: paying ? iso(now() + (cycle === 'yearly' ? 365 : 30) * D) : null, cancelAtPeriodEnd: false, card: sub.card ?? { brand: '신한카드', last4: '4821' } };
     return sub;
+  },
+  async syncBrandpay() {
+    await sleep(300);
+    return sub;
+  },
+  async consents() {
+    await sleep(120);
+    return consents;
+  },
+  async setConsent(kind: ConsentKind, agreed: boolean) {
+    await sleep(300);
+    const c = consents.find((x) => x.kind === kind)!;
+    Object.assign(c, { agreed, at: iso(now()) });
+    return { ...c };
+  },
+  async deleteAccount() {
+    await sleep(600);
   },
   async cancel() {
     await sleep(500);
@@ -583,4 +625,3 @@ export const demoApi: Api = {
   },
 };
 
-export const DEMO_TRIAL_DAYS = TRIAL_DAYS;

@@ -1,11 +1,12 @@
 'use client';
 
-import { num, type HomeTask } from '@lite/shared';
+import { isPaidPlan, num, type HomeTask } from '@lite/shared';
 import { BarChart, Card, CardHeader, Skeleton, StatTile, cn } from '@lite/ui';
 import { AlertTriangle, ChevronRight, Heart, Link2, MessageCircleWarning, MessagesSquare, PenSquare, Sparkles, Star, ThumbsDown, ThumbsUp, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { InboxPreview } from '@/components/inbox-preview';
+import { SetupGuide } from '@/components/setup-guide';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
 import { useQuery } from '@/lib/query';
@@ -30,9 +31,18 @@ function useGreet() {
 }
 
 export default function HomePage() {
+  const { me } = useApp();
+  if (!me) return null;
+  // 처음 시작 튜토리얼을 마치기 전에는 안내만
+  if (me.setup && !me.setup.done) return <SetupGuide setup={me.setup} />;
+  return <Dashboard />;
+}
+
+function Dashboard() {
   const { me, storeId } = useApp();
   const greet = useGreet();
-  const q = useQuery(storeId ? `home:${storeId}` : null, () => api.home(storeId!));
+  const paid = isPaidPlan(me?.subscription?.plan) || me?.role === 'OPERATOR';
+  const q = useQuery(storeId && paid ? `home:${storeId}` : null, () => api.home(storeId!));
   const h = q.data;
 
   return (

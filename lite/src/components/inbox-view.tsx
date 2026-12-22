@@ -88,6 +88,8 @@ function Inbox({ kind }: { kind: 'review' | 'comment' }) {
 
   const channels = useMemo(() => {
     const have = (Object.keys(counts?.byChannel ?? {}) as InboxChannel[]).filter((c) => (kind === 'comment') === (CHANNELS[c].auth === 'oauth'));
+    // 댓글함은 인스타 · 스레드를 늘 같이 보여 준다 (한쪽에 아직 댓글이 없어도)
+    if (kind === 'comment') return KIND_CHANNELS.comment;
     return have.length ? have : KIND_CHANNELS[kind];
   }, [counts, kind]);
   const bulkable = items?.filter((i) => i.reply.status === 'ready' && i.ai.sentiment === 'pos') ?? [];

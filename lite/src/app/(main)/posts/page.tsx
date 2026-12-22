@@ -21,6 +21,13 @@ const STATUS: Record<Post['status'], { label: string; tone: 'neutral' | 'brand' 
   canceled: { label: '취소', tone: 'neutral' },
 };
 
+const TARGET: Record<Post['targets'][number]['status'], { label: string; tone: 'neutral' | 'ok' | 'bad' | 'info' | 'warn' }> = {
+  pending: { label: '올리는 중', tone: 'info' },
+  done: { label: '게시됨', tone: 'ok' },
+  failed: { label: '실패', tone: 'bad' },
+  skipped: { label: '건너뜀', tone: 'warn' },
+};
+
 function when(p: Post) {
   if (p.status === 'scheduled' && p.scheduledAt)
     return new Date(p.scheduledAt).toLocaleString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' 예약';
@@ -134,11 +141,25 @@ export default function PostsPage() {
               <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap">{open.caption}</p>
               <p className="mt-2 text-sm text-info">{open.hashtags.map((h) => `#${h}`).join(' ')}</p>
               <p className="mt-3 text-xs text-ink-3">{when(open)}</p>
-              {open.targets.some((t) => t.error) && (
-                <div className="mt-3 rounded-xl bg-bad-soft p-3 text-[13px] text-bad">
-                  {open.targets.filter((t) => t.error).map((t) => `${POST_CHANNEL_LABEL[t.channel]}: ${t.error}`).join('\n')}
-                </div>
-              )}
+              {/* 올린 곳마다 결과: 게시됨(링크) · 실패 · 건너뜀(이유) */}
+              <ul className="mt-3 divide-y divide-line rounded-xl border border-line text-[13px]">
+                {open.targets.map((t) => (
+                  <li key={t.channel} className="flex flex-col gap-1 px-3 py-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold">{POST_CHANNEL_LABEL[t.channel]}</span>
+                      <span className="flex items-center gap-2">
+                        {t.url && (
+                          <a href={t.url} target="_blank" rel="noreferrer" className="font-semibold text-brand">
+                            보기
+                          </a>
+                        )}
+                        <Badge tone={TARGET[t.status].tone}>{TARGET[t.status].label}</Badge>
+                      </span>
+                    </div>
+                    {t.error && <p className="whitespace-pre-wrap text-bad">{t.error}</p>}
+                  </li>
+                ))}
+              </ul>
               {(open.status === 'failed' || open.status === 'partial') && (
                 <Button
                   className="mt-5"

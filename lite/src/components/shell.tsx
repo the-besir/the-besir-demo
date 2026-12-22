@@ -3,9 +3,9 @@
 /**
  * 앱 틀. 넓은 화면(lg ≥ 1024px): 왼쪽 사이드바 + 위 막대. 휴대폰 · 앱: 위 머리(매장 바꾸기 · 알림) + 아래 탭 5개 (분석은 사이드바 · 홈에서).
  */
-import { PLANS, type Store } from '@lite/shared';
+import { isPaidPlan, planOf, PLANS, type Store } from '@lite/shared';
 import { Avatar, Badge, Button, Sheet, cn } from '@lite/ui';
-import { BarChart3, Bell, Check, ChevronDown, Home, LogOut, MessageCircle, MessageSquareText, Plus, Settings, Sparkles, Store as StoreIcon, SquarePen } from 'lucide-react';
+import { BarChart3, Bell, Check, ChevronDown, ChevronRight, Home, LogOut, MessageCircle, MessageSquareText, Plus, Settings, Sparkles, Store as StoreIcon, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
@@ -25,6 +25,13 @@ const NAV: NavItem[] = [
   { href: '/settings', label: '설정', icon: Settings },
 ];
 
+/** 처음 시작 튜토리얼 중에는 홈 · 설정만 보인다 */
+function useNav() {
+  const { me } = useApp();
+  const setup = !me?.setup || me.setup.done;
+  return setup ? NAV : NAV.filter((n) => n.href === '/' || n.href === '/settings');
+}
+
 function useActive() {
   const path = usePathname();
   return (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
@@ -32,8 +39,10 @@ function useActive() {
 
 /** 답 안 한 리뷰 · 댓글 수 (메뉴 배지) */
 function useTodo() {
-  const { storeId } = useApp();
-  const q = useQuery(storeId ? `inbox:${storeId}:counts` : null, () => api.inbox(storeId!, { status: 'todo' }).then((r) => r.counts), { refreshMs: 30_000 });
+  const { storeId, me } = useApp();
+  // 결제 전에는 리뷰함이 막혀 있어(402) 묻지 않는다
+  const paid = isPaidPlan(me?.subscription?.plan) || me?.role === 'OPERATOR';
+  const q = useQuery(storeId && paid ? `inbox:${storeId}:counts` : null, () => api.inbox(storeId!, { status: 'todo' }).then((r) => r.counts), { refreshMs: 30_000 });
   return q.data?.byKind ?? { review: 0, comment: 0 };
 }
 
@@ -54,6 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function Sidebar({ onStore }: { onStore: () => void }) {
   const active = useActive();
+  const nav = useNav();
   const todo = useTodo();
   const { store, me } = useApp();
   const router = useRouter();
@@ -65,8 +75,15 @@ function Sidebar({ onStore }: { onStore: () => void }) {
       <div className="px-3">
         <StoreButton store={store} onClick={onStore} className="w-full" />
       </div>
-      <nav className="mt-4 flex flex-col gap-0.5 px-3">
-        {NAV.map((n) => {
+      {(!me?.setup || me.setup.done) && (
+        <div className="px-3 pt-4">
+          <Button block onClick={() => router.push('/posts/new')}>
+            <Sparkles className="size-4" /> AI 게시글 만들기
+          </Button>
+        </div>
+      )}
+      <nav className="mt-3 flex flex-col gap-0.5 px-3">
+        {nav.map((n) => {
           const on = active(n.href);
           return (
             <Link
@@ -84,11 +101,6 @@ function Sidebar({ onStore }: { onStore: () => void }) {
           );
         })}
       </nav>
-      <div className="px-3 pt-4">
-        <Button block onClick={() => router.push('/posts/new')}>
-          <Sparkles className="size-4" /> AI 게시글 만들기
-        </Button>
-      </div>
       <div className="mt-auto p-3">
         <PlanCard />
         <div className="mt-3 flex items-center gap-2.5 rounded-xl px-2 py-2">
@@ -123,15 +135,17 @@ export function PlanCard({ className }: { className?: string }) {
   const { me } = useApp();
   const sub = me?.subscription;
   if (!sub) return null;
-  const plan = PLANS[sub.plan];
-  const daysLeft = sub.trialEndsAt ? Math.max(0, Math.ceil((+new Date(sub.trialEndsAt) - Date.now()) / 86_400_000)) : null;
+  const plan = planOf(sub.plan);
   return (
     <Link href="/settings/plan" className={cn('block rounded-2xl bg-muted p-3.5 transition hover:bg-hover', className)}>
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-bold">{plan.name}</span>
-        {sub.status === 'trialing' ? <Badge tone="brand">체험 {daysLeft}일 남음</Badge> : sub.status === 'past_due' ? <Badge tone="bad">결제 실패</Badge> : <Badge tone="ok">이용 중</Badge>}
+        {sub.status === 'past_due' ? <Badge tone="bad">결제 실패</Badge> : sub.plan !== 'free' ? <Badge tone="ok">이용 중</Badge> : null}
       </div>
-      <p className="mt-1 text-xs text-ink-3">{sub.status === 'trialing' ? '체험이 끝나면 무료로 바뀌어요. 자동 결제 없음' : plan.tagline}</p>
+      <p className="mt-1 text-xs text-ink-3">{plan.tagline}</p>
+      <p className="mt-2 flex items-center gap-0.5 text-[12px] font-bold text-brand-ink">
+        {sub.plan === 'free' ? '결제하고 시작하기' : '요금제 보기'} <ChevronRight className="size-3.5" />
+      </p>
     </Link>
   );
 }
@@ -155,11 +169,12 @@ function MobileHeader({ onStore }: { onStore: () => void }) {
 
 function TabBar() {
   const active = useActive();
+  const nav = useNav();
   const todo = useTodo();
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/92 backdrop-blur-xl lg:hidden">
       <div className="mx-auto flex h-[62px] max-w-lg">
-        {NAV.filter((n) => !n.desktopOnly).map((n) => {
+        {nav.filter((n) => !n.desktopOnly).map((n) => {
           const on = active(n.href);
           const count = n.badge ? todo[n.badge] : 0;
           return (

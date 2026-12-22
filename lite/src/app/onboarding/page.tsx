@@ -89,7 +89,7 @@ function Onboarding() {
           <Button size="lg" block onClick={() => setOpen(true)}>
             네이버 계정 연결하기
           </Button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-ink-3">인스타그램 · 스레드는 매장마다 새 계정을 만든 뒤 설정 › 채널 연결에서 이어요.</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-ink-3">연결을 시작하면 홈으로 돌아가요. 다음 단계에서 인스타그램 · 스레드를 이어요.</p>
         </div>
       </div>
 

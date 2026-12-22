@@ -122,7 +122,7 @@ export default function ConnectionsPage() {
                         ) : meta.auth === 'oauth' ? (
                           plan === 'free' ? (
                             <Link href="/settings/plan" className="text-[13px] font-semibold text-brand">
-                              베이직부터
+                              결제 후 연결
                             </Link>
                           ) : (
                             <Button size="sm" variant="soft" loading={oauthBusy === k} onClick={() => oauth(k as 'ig' | 'th')}>
