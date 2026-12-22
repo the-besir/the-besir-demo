@@ -18,6 +18,8 @@ pnpm dev            # http://localhost:14000 하나로 접속
 | 본사 웹 | `/web` | 본사 콘솔 (PC 화면). 프레임 없이 보려면 `/hq` |
 | 본사 앱 | `/app/hq` | 같은 본사 콘솔을 휴대폰 크기 프레임 안에 (iPhone 16 Pro · Galaxy S24 · iPhone SE) |
 | 점주 웹앱 | `/app/owner` | 점주 포털을 휴대폰 크기 프레임 안에. 프레임 없이 보려면 `/owner` |
+| 라이트 웹 | `/web/lite` | 더비서 라이트 사장님 앱 (PC 화면). 프레임 없이 보려면 `/lite` |
+| 라이트 앱 | `/app/lite` | 같은 더비서 라이트를 휴대폰 크기 프레임 안에 |
 
 - 개발(`pnpm dev`)에서는 앱 세 개가 돈다: 안내 화면 `home`(14000), 본사 콘솔 `admin`(14001, 경로 `/hq`), 점주 포털 `portal`(14002, 경로 `/owner`). 14000 이 `/hq` · `/owner` 를 각 앱으로 넘겨 준다(`home/next.config.ts`).
 - 접힌 패널의 '더비서 데모' 단추는 끌어서 어디로든 옮길 수 있다(자리는 브라우저에 기억).
@@ -41,6 +43,8 @@ pnpm build:site     # 세 앱을 정적 파일로 만들어 home/out 하나로 �
 | `home/` | 14000 더비서 안내 화면 · 휴대폰 프레임 (Next.js, 색 · 글자는 the-besir-landing 토큰) |
 | `admin/` | 본사 콘솔 (Next.js) |
 | `portal/` | 점주 포털 (Next.js) |
+| `lite/` | 더비서 라이트 사장님 앱 (Next.js, 14003, 경로 `/lite`). 코드는 the-besir-lite/app 복사본, API 는 `lite/src/lib/demo.ts` 브라우저 메모리 데이터 |
+| `packages/lite-ui` · `lite-shared` · `lite-config` | 라이트 공용 UI · 타입 (the-besir-lite/packages 복사본, 이름은 `@lite/*` 그대로) |
 | `packages/ui/` | 공용 UI · 스타일(`src/styles/kk*.css`) · 아이콘 |
 | `packages/web/src/demo-fetch.ts` | 브라우저에서 `/api/*` 요청을 가로채 가짜 데이터로 답하는 곳 |
 | `packages/mock/src/base.ts` | 공용 데모 데이터: 매장 20곳, 본사 사람, 메뉴, 물류 품목, 날짜 도우미 |

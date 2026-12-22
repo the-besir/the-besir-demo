@@ -4,7 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "env": ["HQ_URL", "OWNER_URL", "DEMO_EXPORT"],
+      "env": ["HQ_URL", "OWNER_URL", "LITE_URL", "DEMO_EXPORT"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
     },
     "dev": {

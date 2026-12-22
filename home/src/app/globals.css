@@ -247,3 +247,14 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
   .demo-side:not(.closed) { position: fixed; inset: 0 auto 0 0; z-index: 40; box-shadow: 0 0 40px rgba(0, 0, 0, 0.2); }
 }
 
+
+/* 더비서 라이트 영역 */
+.nav-lite { margin-top: 44px; }
+.nav-lite-mark { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: #4f46e5; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+.nav-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .nav-grid.two { grid-template-columns: 1fr; } }
+/* 라이트 카드는 라이트 색(보라) */
+.nav-card.k-lite, .nav-card.k-lite-web { --kk: #5b4cf0; --acc: #5b4cf0; }
+.nav-card.k-lite .aw-kpi .hot, .nav-card.k-lite-web .aw-kpi .hot, .nav-card.k-lite .ap-big { background: linear-gradient(135deg, #a5a0ff, var(--kk)); }
+.nav-card.k-lite-web .aw-chart em { background: #c9c5ff; }
+.nav-card.k-lite-web .aw-chart em:last-child { background: var(--kk); }

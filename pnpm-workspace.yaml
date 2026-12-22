@@ -2,6 +2,7 @@ packages:
   - home
   - admin
   - portal
+  - lite
   - packages/*
 
 onlyBuiltDependencies:

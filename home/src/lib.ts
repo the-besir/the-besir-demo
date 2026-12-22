@@ -1,6 +1,10 @@
-/** 안내 화면에서 고르는 세 가지 */
+/** 안내 화면에서 고르는 화면 (프랜차이즈 ERP 셋 + 더비서 라이트 둘) */
 export interface Entry {
-  key: 'web' | 'hq' | 'owner';
+  key: 'web' | 'hq' | 'owner' | 'lite-web' | 'lite';
+  /** erp: 안성깍두기 프랜차이즈 버전, lite: 개인 매장 사장님용 더비서 라이트 */
+  product: 'erp' | 'lite';
+  /** PC 화면이면 true (아니면 휴대폰 프레임) */
+  pc: boolean;
   title: string;
   who: string;
   desc: string;
@@ -14,6 +18,8 @@ export interface Entry {
 export const ENTRIES: Entry[] = [
   {
     key: 'web',
+    product: 'erp',
+    pc: true,
     title: '본사 웹',
     who: '본사 직원 · PC',
     desc: '브랜드 대시보드부터 매출 · 발주 · 마케팅 · 회계까지, 본사가 PC 브라우저로 쓰는 콘솔',
@@ -23,6 +29,8 @@ export const ENTRIES: Entry[] = [
   },
   {
     key: 'hq',
+    product: 'erp',
+    pc: false,
     title: '본사 앱',
     who: '본사 직원 · 휴대폰',
     desc: '같은 본사 콘솔을 휴대폰 앱 크기로. 아래 탭 메뉴와 휴대폰 레이아웃으로 바뀐 화면',
@@ -32,12 +40,36 @@ export const ENTRIES: Entry[] = [
   },
   {
     key: 'owner',
+    product: 'erp',
+    pc: false,
     title: '점주 웹앱',
     who: '가맹점주 · 휴대폰',
     desc: '가맹점주가 휴대폰으로 쓰는 포털. 발주하고, 현황 · 정산 · 공지를 확인하고, 본사에 요청',
     href: '/app/owner',
     src: '/owner',
     points: ['오후 3시 마감 발주', '발주 · 매출 현황', '정산 · 청구서', '공지 동의 · 서명'],
+  },
+  {
+    key: 'lite-web',
+    product: 'lite',
+    pc: true,
+    title: '라이트 웹',
+    who: '개인 매장 사장님 · PC',
+    desc: '네이버 리뷰 · 인스타 · 스레드 댓글을 한곳에서. AI 가 답글 초안을 쓰고 사장님은 확인만 하는 화면 (PC)',
+    href: '/web/lite',
+    src: '/lite',
+    points: ['리뷰함 · 댓글함', 'AI 답글 초안 · 자동 답글', '인스타 · 스레드 게시글 만들기', '리뷰 분석 · 채널 연결'],
+  },
+  {
+    key: 'lite',
+    product: 'lite',
+    pc: false,
+    title: '라이트 앱',
+    who: '개인 매장 사장님 · 휴대폰',
+    desc: '같은 더비서 라이트를 휴대폰 앱 크기로. 아래 탭 메뉴로 리뷰 답글 · 게시글을 바로',
+    href: '/app/lite',
+    src: '/lite',
+    points: ['아래 탭 메뉴', '먼저 답할 리뷰', '사진 한 장으로 게시글', '말투 · 알림 설정'],
   },
 ];
 

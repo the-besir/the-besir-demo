@@ -1,0 +1,164 @@
+/*
+ * 더비서 라이트 디자인 토큰. app · admin 의 globals.css 가 tailwindcss 다음에 불러온다.
+ * 색은 역할 이름으로만 쓴다(bg-card, text-ink-2 …). 다크 모드는 OS 설정을 따르고 [data-theme] 로 덮을 수 있다.
+ * 차트 색은 dataviz 기본 팔레트(검증됨)에서: 긍정 blue · 아쉬움 yellow · 부정 red · 중립 gray.
+ */
+
+:root {
+  color-scheme: light;
+  --c-canvas: #f5f6f8;
+  --c-card: #ffffff;
+  --c-muted: #f1f2f5;
+  --c-hover: #eceef2;
+  --c-line: #e5e7eb;
+  --c-line-strong: #d4d7dd;
+  --c-ink: #14161a;
+  --c-ink-2: #4b5160;
+  --c-ink-3: #8a909c;
+  --c-brand: #5b4de6;
+  --c-brand-hover: #4d3fd6;
+  --c-brand-soft: #efedfd;
+  --c-brand-ink: #4a3cc9;
+  --c-ok: #0f9d58;
+  --c-ok-soft: #e6f6ee;
+  --c-warn: #c77700;
+  --c-warn-soft: #fff4e0;
+  --c-bad: #e5383b;
+  --c-bad-soft: #fdecec;
+  --c-info: #257de0;
+  --c-info-soft: #e9f2fd;
+  --c-overlay: rgb(15 17 22 / 0.45);
+  --c-viz-pos: #257de0;
+  --c-viz-mix: #f2a600;
+  --c-viz-neg: #ec4647;
+  --c-viz-neu: #c4c8d0;
+  --c-viz-grid: #eceef2;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-pop: 0 12px 32px -8px rgb(16 24 40 / 0.18), 0 4px 8px -4px rgb(16 24 40 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+    --c-canvas: #0e0f12;
+    --c-card: #17191e;
+    --c-muted: #1e2127;
+    --c-hover: #252830;
+    --c-line: #2a2e36;
+    --c-line-strong: #383d47;
+    --c-ink: #eef0f3;
+    --c-ink-2: #b4bac5;
+    --c-ink-3: #7d8491;
+    --c-brand: #7b70f0;
+    --c-brand-hover: #8c82f3;
+    --c-brand-soft: #23214a;
+    --c-brand-ink: #b3abff;
+    --c-ok: #2fbf71;
+    --c-ok-soft: #12291d;
+    --c-warn: #e0a030;
+    --c-warn-soft: #2e2410;
+    --c-bad: #f06466;
+    --c-bad-soft: #321718;
+    --c-info: #338ced;
+    --c-info-soft: #13243a;
+    --c-overlay: rgb(0 0 0 / 0.6);
+    --c-viz-pos: #338ced;
+    --c-viz-mix: #d28e05;
+    --c-viz-neg: #eb6263;
+    --c-viz-neu: #4a505c;
+    --c-viz-grid: #23262d;
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-pop: 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --color-canvas: var(--c-canvas);
+  --color-card: var(--c-card);
+  --color-muted: var(--c-muted);
+  --color-hover: var(--c-hover);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-brand: var(--c-brand);
+  --color-brand-hover: var(--c-brand-hover);
+  --color-brand-soft: var(--c-brand-soft);
+  --color-brand-ink: var(--c-brand-ink);
+  --color-ok: var(--c-ok);
+  --color-ok-soft: var(--c-ok-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+  --color-bad: var(--c-bad);
+  --color-bad-soft: var(--c-bad-soft);
+  --color-info: var(--c-info);
+  --color-info-soft: var(--c-info-soft);
+  --color-overlay: var(--c-overlay);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --animate-sheet-up: sheet-up 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-brand);
+    outline-offset: 2px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@utility pt-safe {
+  padding-top: var(--lite-safe-top, env(safe-area-inset-top, 0px));
+}
+@utility pb-safe {
+  padding-bottom: var(--lite-safe-bottom, env(safe-area-inset-bottom, 0px));
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}

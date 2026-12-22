@@ -17,7 +17,7 @@ export default function Home() {
       <section className="nav-hero">
         <h1>어떤 화면으로 들어갈까요?</h1>
         <p>
-          프랜차이즈 본사를 위한 AI 비서, 더비서의 데모예요. 아래 세 화면은 고객 브랜드 안성깍두기에 맞춘 실제 화면이고, 매장 · 매출 · 리뷰 같은 데이터는 모두 지어낸 값이에요.
+          프랜차이즈 본사를 위한 AI 비서, 더비서의 데모예요. 위 세 화면은 고객 브랜드 안성깍두기에 맞춘 실제 화면, 아래 두 화면은 개인 매장 사장님용 더비서 라이트이고, 매장 · 매출 · 리뷰 같은 데이터는 모두 지어낸 값이에요.
         </p>
       </section>
 
@@ -29,7 +29,20 @@ export default function Home() {
       </div>
 
       <section className="nav-grid">
-        {ENTRIES.map((e) => (
+        {ENTRIES.filter((e) => e.product === 'erp').map((e) => (
+          <Card key={e.key} e={e} />
+        ))}
+      </section>
+
+      <div className="nav-brand nav-lite">
+        <span className="nav-lite-mark">LITE</span>
+        <span>
+          <b>더비서 라이트</b> · 개인 매장 사장님용 · 네이버 리뷰 · 인스타 · 스레드 답글과 게시글을 AI 가
+        </span>
+      </div>
+
+      <section className="nav-grid two">
+        {ENTRIES.filter((e) => e.product === 'lite').map((e) => (
           <Card key={e.key} e={e} />
         ))}
       </section>
@@ -44,7 +57,7 @@ export default function Home() {
 function Card({ e }: { e: Entry }) {
   return (
     <Link href={e.href} className={`nav-card k-${e.key}`}>
-      <div className="nav-art">{e.key === 'web' ? <WebArt /> : <PhoneArt owner={e.key === 'owner'} />}</div>
+      <div className="nav-art">{e.pc ? <WebArt /> : <PhoneArt owner={e.key === 'owner'} />}</div>
       <div className="nav-body">
         <div className="nav-who">{e.who}</div>
         <h2>{e.title}</h2>
