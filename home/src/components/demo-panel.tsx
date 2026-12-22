@@ -50,7 +50,7 @@ export function DemoPanel({
               <Chevron left />
             </button>
           </div>
-          <div className="nav-who">안성깍두기 · {entry.who}</div>
+          <div className="nav-who">{entry.product === 'lite' ? '더비서 라이트' : '안성깍두기'} · {entry.who}</div>
           <h1>{entry.title}</h1>
           <p>{entry.desc}</p>
 
@@ -69,10 +69,13 @@ export function DemoPanel({
           <div className="frame-links">
             {others.map((e) => (
               <Link key={e.key} href={e.href}>
-                <span className="fl-ic">{e.key === 'web' ? <Monitor /> : <Phone />}</span>
+                <span className="fl-ic">{e.pc ? <Monitor /> : <Phone />}</span>
                 <span className="fl-tx">
                   {e.title}
-                  <small>{e.key === 'web' ? '웹 · PC 화면' : '앱 · 휴대폰 화면'}</small>
+                  <small>
+                    {e.product === 'lite' ? '라이트 · ' : ''}
+                    {e.pc ? '웹 · PC 화면' : '앱 · 휴대폰 화면'}
+                  </small>
                 </span>
               </Link>
             ))}

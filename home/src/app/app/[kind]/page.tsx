@@ -14,7 +14,7 @@ const HOME_BAR = { iphone: 34, galaxy: 0, se: 0 } as const;
 /** 본사 앱 · 점주 웹앱을 휴대폰 크기로 띄운다. 화면 높이에 맞춰 휴대폰 전체를 줄인다 */
 export default function AppFrame() {
   const { kind } = useParams<{ kind: string }>();
-  const entry = ENTRIES.find((e) => e.key === kind && e.key !== 'web');
+  const entry = ENTRIES.find((e) => e.key === kind && !e.pc);
   const [open, setOpen] = useDemoPanel();
   const stage = useRef<HTMLElement>(null);
   const [dev, setDev] = useState<DeviceKey>('iphone');
