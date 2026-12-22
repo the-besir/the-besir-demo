@@ -1,6 +1,6 @@
 'use client';
 
-import type { ToneSettings } from '@lite/shared';
+import { planOf, PLANS, type ToneSettings } from '@lite/shared';
 import { Badge, Button, Card, Chip, Field, Input, Switch, Textarea, cn, useToast } from '@lite/ui';
 import { Plus, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
@@ -25,7 +25,7 @@ export default function TonePage() {
   const [newBan, setNewBan] = useState('');
   const [saving, setSaving] = useState(false);
   const tpls = useQuery('tone-templates', () => api.toneTemplates());
-  const canAuto = me?.subscription.plan === 'pro' || me?.subscription.plan === 'plus' || me?.subscription.status === 'trialing';
+  const canAuto = planOf(me?.subscription?.plan).autoReply;
 
   useEffect(() => {
     if (store) setT(structuredClone(store.tone));
@@ -144,7 +144,7 @@ export default function TonePage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <h3 className="flex items-center gap-2 text-[15px] font-bold">
-                네이버 리뷰 자동 답글 {!canAuto && <Badge tone="brand">프로</Badge>}
+                네이버 리뷰 자동 답글 {!canAuto && <Badge tone="brand">결제 후</Badge>}
               </h3>
               <p className="mt-1 text-[13px] leading-relaxed text-ink-3">AI 가 좋은 리뷰로 본 것에 고른 말투로 답글을 바로 달아요. 불만 · 아쉬운 리뷰는 리뷰함에 남겨 두고 사장님이 확인한 뒤 등록해요.</p>
             </div>

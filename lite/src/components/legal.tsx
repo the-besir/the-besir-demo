@@ -79,10 +79,10 @@ export function Fill({ v, label }: { v: string | null | undefined; label: string
   return <mark className="rounded bg-warn-soft px-1 text-warn">[{label}]</mark>;
 }
 
-function CompanyFooter() {
+export function CompanyFooter({ className }: { className?: string }) {
   const c = COMPANY;
   return (
-    <footer className="mt-14 border-t border-line pt-6 text-[12px] leading-relaxed text-ink-3">
+    <footer className={className ?? 'mt-14 border-t border-line pt-6 text-[12px] leading-relaxed text-ink-3'}>
       <p>
         상호 <Fill v={c.name} label="상호" /> · 대표자 <Fill v={c.ceo} label="대표자" /> · 사업자등록번호 <Fill v={c.bizNo} label="사업자등록번호" />
       </p>

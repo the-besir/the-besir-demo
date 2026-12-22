@@ -8,21 +8,21 @@ export const EFFECTIVE = '2026년 12월 21일';
 
 export const COMPANY: Record<'name' | 'ceo' | 'bizNo' | 'mailOrderNo' | 'address' | 'phone' | 'email' | 'privacyOfficer' | 'privacyEmail', string | null> = {
   /** 상호 */
-  name: null,
+  name: '스펙트럼(spectrum)',
   /** 대표자 */
-  ceo: null,
+  ceo: '나규태',
   /** 사업자등록번호 */
-  bizNo: null,
+  bizNo: '244-20-02381',
   /** 통신판매업 신고번호 */
-  mailOrderNo: null,
-  address: null,
+  mailOrderNo: '2026-다산-0719',
+  address: '경기도 남양주시 다산중앙로82번안길 166-46, 2층 207-S37호 (코워크시티)',
   /** 고객센터 전화 */
-  phone: null,
+  phone: '010-9109-2682',
   /** 고객센터 이메일 */
-  email: null,
+  email: 'spectrum.mesh@gmail.com',
   /** 개인정보 보호책임자 (이름 · 직책) */
-  privacyOfficer: null,
-  privacyEmail: null,
+  privacyOfficer: '나규태 (대표)',
+  privacyEmail: 'spectrum.mesh@gmail.com',
 };
 
 export const SERVICE = '더비서 라이트';

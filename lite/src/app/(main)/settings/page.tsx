@@ -1,8 +1,10 @@
 'use client';
 
-import { CHANNELS, PLANS } from '@lite/shared';
+import { CHANNELS, planOf, PLANS } from '@lite/shared';
 import { Avatar, Badge, Card } from '@lite/ui';
-import { Bell, CreditCard, FileText, Headphones, Link2, LogOut, MessageSquareQuote, ReceiptText, Share2, Shield, Store } from 'lucide-react';
+import { Bell, CreditCard, Wallet, FileText, Headphones, Link2, LogOut, MessageSquareQuote, ReceiptText, Shield, Store, UserX } from 'lucide-react';
+import Link from 'next/link';
+import { ConsentRows } from '@/components/consent-rows';
 import { SettingsGroup, SettingsRow } from '@/components/settings-ui';
 import { PageHeader } from '@/components/shell';
 import { api } from '@/lib/api';
@@ -25,7 +27,11 @@ export default function SettingsPage() {
             <p className="text-[17px] font-bold">{me?.name}</p>
             <p className="truncate text-[13px] text-ink-3">{me?.email}</p>
           </div>
-          {sub && <Badge tone="brand">{PLANS[sub.plan].name}</Badge>}
+          {sub && (
+            <Link href="/settings/plan">
+              <Badge tone="brand">{planOf(sub.plan).name} · 요금제 보기</Badge>
+            </Link>
+          )}
         </Card>
 
         <SettingsGroup title={store?.name}>
@@ -35,16 +41,20 @@ export default function SettingsPage() {
         </SettingsGroup>
 
         <SettingsGroup title="계정">
-          <SettingsRow href="/settings/plan" icon={<CreditCard className="size-[18px]" />} title="요금제 · 결제" detail={sub ? (sub.status === 'trialing' ? `${PLANS[sub.plan].name} 체험 중` : PLANS[sub.plan].name) : ''} />
+          <SettingsRow href="/settings/plan" icon={<CreditCard className="size-[18px]" />} title="요금제" detail={sub ? planOf(sub.plan).name : ''} />
+          <SettingsRow href="/settings/billing" icon={<Wallet className="size-[18px]" />} title="결제수단 · 결제 내역" detail={sub?.card ? `${sub.card.brand} •••• ${sub.card.last4}` : '토스페이먼츠 브랜드페이'} />
           <SettingsRow href="/settings/notifications" icon={<Bell className="size-[18px]" />} title="알림" detail="불만 리뷰 · 주간 리포트" />
         </SettingsGroup>
 
         <SettingsGroup title="도움">
-          <SettingsRow href="mailto:help@thebesir.com" icon={<Headphones className="size-[18px]" />} title="고객센터" detail="평일 10시 ~ 18시" />
+          <SettingsRow href="mailto:spectrum.mesh@gmail.com" icon={<Headphones className="size-[18px]" />} title="고객센터" detail="평일 10시 ~ 18시" />
+        </SettingsGroup>
+
+        <SettingsGroup title="약관 및 정책">
           <SettingsRow href="/terms" icon={<FileText className="size-[18px]" />} title="이용약관" />
           <SettingsRow href="/privacy" icon={<Shield className="size-[18px]" />} title="개인정보 처리방침" />
           <SettingsRow href="/refund" icon={<ReceiptText className="size-[18px]" />} title="환불 정책" />
-          <SettingsRow href="/third-party" icon={<Share2 className="size-[18px]" />} title="개인정보 제3자 제공 동의" />
+          <ConsentRows />
         </SettingsGroup>
 
         <SettingsGroup>
@@ -55,6 +65,20 @@ export default function SettingsPage() {
             onClick={async () => {
               await api.logout();
               location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`;
+            }}
+          />
+          <SettingsRow
+            danger
+            icon={<UserX className="size-[18px]" />}
+            title="탈퇴"
+            onClick={async () => {
+              if (!confirm('탈퇴할까요? 연결한 계정 · 매장 · 게시물 정보가 지워지고 구독도 해지돼요. 되돌릴 수 없어요.')) return;
+              try {
+                await api.deleteAccount();
+                location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`;
+              } catch (e) {
+                alert(e instanceof Error ? e.message : '탈퇴하지 못했어요. 잠시 후 다시 시도해 주세요.');
+              }
             }}
           />
         </SettingsGroup>

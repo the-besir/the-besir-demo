@@ -1,4 +1,4 @@
-import { PLANS, TRIAL_DAYS, won } from '@lite/shared';
+import { PLANS, won } from '@lite/shared';
 import Link from 'next/link';
 import { Article, Fill, LegalPage, Ol, Table, Ul } from '@/components/legal';
 import { COMPANY, EFFECTIVE, SERVICE } from '@/lib/legal';
@@ -28,7 +28,7 @@ export default function TermsPage() {
           <li>&lsquo;외부 플랫폼&rsquo;이란 네이버 플레이스 · 스마트플레이스, 인스타그램, 스레드 등 회원의 매장 정보 · 리뷰 · 게시물이 있는 회사 밖의 서비스를 말합니다.</li>
           <li>&lsquo;외부 계정&rsquo;이란 회원이 외부 플랫폼에서 쓰는 계정과 그 로그인 정보 · 연결 권한을 말합니다.</li>
           <li>&lsquo;AI 결과물&rsquo;이란 서비스가 인공지능을 이용해 만든 리뷰 분류, 답글 초안, 게시글 문구, 해시태그, 분석 내용을 말합니다.</li>
-          <li>&lsquo;유료 서비스&rsquo;란 회원이 요금을 내고 이용하는 요금제(베이직 · 프로 · 프로 플러스)와 매장 추가를 말합니다.</li>
+          <li>&lsquo;유료 서비스&rsquo;란 회원이 요금을 내고 이용하는 구독(월간 · 연간)을 말합니다. 구독하면 서비스의 모든 기능을 쓸 수 있습니다.</li>
         </Ol>
       </Article>
 
@@ -95,26 +95,26 @@ export default function TermsPage() {
 
       <Article n={8} title="유료 서비스와 요금">
         <Ol>
-          <li>요금제와 요금은 다음과 같습니다. 금액은 부가가치세 포함입니다.
+          <li>구독 요금은 다음과 같습니다. 금액은 부가가치세 포함이며, 어느 쪽이든 모든 기능을 쓸 수 있습니다.
             <Table
-              head={['요금제', '월간', '연간', '포함 매장', '매장 추가']}
-              rows={(['free', 'basic', 'pro', 'plus'] as const).map((k) => {
-                const p = PLANS[k];
-                return [p.name, p.monthly ? won(p.monthly) : '0원', p.yearly ? won(p.yearly) : '-', p.stores == null ? '제한 없음' : `${p.stores}곳`, p.extraStore ? `월 ${won(p.extraStore)} / 곳` : '-'];
-              })}
+              head={['구분', '요금']}
+              rows={[
+                ['월간', `${won(PLANS.plus.monthly)} / 월`],
+                ['연간 (2개월 할인)', `${won(PLANS.plus.yearly)} / 년`],
+              ]}
             />
           </li>
-          <li>처음 가입하면 {TRIAL_DAYS}일 동안 {PLANS.pro.name} 요금제를 무료로 씁니다. 체험에는 결제수단 등록이 필요 없고, 체험이 끝나면 자동으로 결제되지 않고 무료 요금제로 바뀝니다.</li>
+          <li>무료 요금제와 무료 체험 기간은 없습니다. 서비스는 요금제를 결제한 날부터 쓸 수 있으며, 결제하기 전에는 가입 정보 · 요금제 · 결제 화면만 쓸 수 있습니다.</li>
           <li>유료 요금제는 회원이 결제수단(토스페이먼츠 브랜드페이)을 등록하고 동의하면 첫 결제를 하고, 이후 월간은 매달, 연간은 매년 같은 날에 자동으로 결제됩니다(정기결제).</li>
-          <li>요금제를 올리면 남은 기간에 대한 차액을 바로 결제하고 바로 적용합니다. 요금제를 내리거나 결제 주기를 바꾸면 다음 결제일부터 적용합니다.</li>
-          <li>정기결제가 실패하면 1일, 3일, 5일 뒤에 다시 결제를 시도하고 그때마다 알립니다. 모두 실패하면 무료 요금제로 바뀌며, 저장된 데이터는 그대로 남습니다.</li>
+          <li>결제 주기(월간 · 연간)를 바꾸면 다음 결제일부터 적용합니다.</li>
+          <li>정기결제가 실패하면 1일, 3일, 5일 뒤에 다시 결제를 시도하고 그때마다 알립니다. 모두 실패하면 서비스 이용이 멈추며, 저장된 데이터는 그대로 남아 다시 결제하면 이어서 쓸 수 있습니다.</li>
           <li>회사가 요금을 바꿀 때는 시행 30일 전에 알리며, 바뀐 요금은 그 뒤 첫 결제일부터 적용합니다.</li>
         </Ol>
       </Article>
 
       <Article n={9} title="해지와 환불">
         <Ol>
-          <li>회원은 설정 &gt; 요금제에서 언제든 구독을 해지할 수 있습니다. 해지하면 다음 결제가 되지 않고, 이미 낸 기간이 끝날 때까지 쓴 뒤 무료 요금제로 바뀝니다. 체험 중 해지하면 바로 무료 요금제로 바뀝니다.</li>
+          <li>회원은 설정 &gt; 요금제에서 언제든 구독을 해지할 수 있습니다. 해지하면 다음 결제가 되지 않고, 이미 낸 기간이 끝날 때까지 쓸 수 있고, 그 뒤 서비스 이용이 멈춥니다.</li>
           <li>청약철회와 환불은 <Link href="/refund" className="font-semibold text-brand underline">환불 정책</Link>에 따릅니다.</li>
         </Ol>
       </Article>

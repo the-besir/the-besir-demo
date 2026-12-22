@@ -1,6 +1,10 @@
-/** 요금제 (docs/PLAN.md 4장, 초안). 금액은 VAT 포함 원 */
+/**
+ * 요금제 (docs/PLAN.md 4장). 금액은 VAT 포함 원.
+ * 2026-12-22: 무료 · 베이직 · 프로를 없애고 구독 하나(모든 기능). 결제해야 시작한다. 키는 plus 로 둔다(이름은 화면에 '더비서 라이트 구독').
+ * free 는 고르는 요금제가 아니라 '아직 결제 전 · 해지 끝남' 상태 (모든 기능 막힘).
+ */
 
-export type PlanKey = 'free' | 'basic' | 'pro' | 'plus';
+export type PlanKey = 'free' | 'plus';
 
 export interface PlanMeta {
   key: PlanKey;
@@ -30,35 +34,27 @@ export interface PlanMeta {
 
 export const PLANS: Record<PlanKey, PlanMeta> = {
   free: {
-    key: 'free', name: '무료', monthly: 0, yearly: 0, stores: 1, extraStore: null,
-    aiReplies: 30, aiPosts: 0, sns: false, analysis: 'summary', badReviewAlert: false,
+    key: 'free', name: '결제 전', monthly: 0, yearly: 0, stores: 0, extraStore: null,
+    aiReplies: 0, aiPosts: 0, sns: false, analysis: 'summary', badReviewAlert: false,
     autoReply: false, delivery: false, sales: 'none',
-    tagline: '네이버 리뷰부터 가볍게',
-  },
-  basic: {
-    key: 'basic', name: '베이직', monthly: 9900, yearly: 99000, stores: 1, extraStore: 5000,
-    aiReplies: null, aiPosts: 10, sns: true, analysis: 'full', badReviewAlert: true,
-    autoReply: false, delivery: false, sales: 'none',
-    tagline: '리뷰 답글과 인스타를 한 번에',
-  },
-  pro: {
-    key: 'pro', name: '프로', monthly: 19900, yearly: 199000, stores: 3, extraStore: 5000,
-    aiReplies: null, aiPosts: 40, sns: true, analysis: 'full', badReviewAlert: true,
-    autoReply: true, delivery: true, sales: 'addon', highlight: true,
-    tagline: '자동 답글 · 배달앱까지',
+    tagline: '결제하면 바로 시작해요',
   },
   plus: {
-    key: 'plus', name: '프로 플러스', monthly: 29900, yearly: 299000, stores: null, extraStore: null,
+    key: 'plus', name: '더비서 라이트 구독', monthly: 69000, yearly: 690000, stores: null, extraStore: null,
     aiReplies: null, aiPosts: null, sns: true, analysis: 'full', badReviewAlert: true,
-    autoReply: true, delivery: true, sales: 'included',
-    tagline: '여러 매장 · 매출까지 한눈에',
+    autoReply: true, delivery: true, sales: 'included', highlight: true,
+    tagline: '모든 기능을 제한 없이',
   },
 };
 
-export const PLAN_KEYS: PlanKey[] = ['free', 'basic', 'pro', 'plus'];
+/** 요금제 키 → 정보. 모르는 키(없어진 베이직 · 프로 등)는 결제 전(free)으로 본다. 화면은 PLANS[x] 대신 이걸 쓴다 */
+export const planOf = (k: string | null | undefined): PlanMeta => (k && k in PLANS ? PLANS[k as PlanKey] : PLANS.free);
 
-export const TRIAL_DAYS = 14;
-export const TRIAL_PLAN: PlanKey = 'pro';
+/** 결제해서 고를 수 있는 요금제 */
+export const PLAN_KEYS: PlanKey[] = ['plus'];
+
+/** 결제한 요금제로 쓰는 중인지 (결제 전 · 해지 끝남이면 false) */
+export const isPaidPlan = (k: string | null | undefined) => !!k && k !== 'free' && k in PLANS;
 
 export function won(n: number): string {
   return n.toLocaleString('ko-KR') + '원';
