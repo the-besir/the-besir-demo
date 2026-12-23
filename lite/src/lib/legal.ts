@@ -15,7 +15,7 @@ export const COMPANY: Record<'name' | 'ceo' | 'bizNo' | 'address' | 'phone' | 'e
   bizNo: '309-04-96056',
   address: '서울특별시 서대문구 이화여대7길 37, 3층 가71호 (대현동)',
   /** 고객센터 전화 */
-  phone: '010-9109-2682',
+  phone: '010-6631-1118',
   /** 고객센터 이메일 */
   email: 'spectrum.mesh@gmail.com',
   /** 개인정보 보호책임자 (이름 · 직책) */
