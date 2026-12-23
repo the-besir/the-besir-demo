@@ -8,20 +8,20 @@ export const EFFECTIVE = '2026년 12월 21일';
 
 export const COMPANY: Record<'name' | 'ceo' | 'bizNo' | 'mailOrderNo' | 'address' | 'phone' | 'email' | 'privacyOfficer' | 'privacyEmail', string | null> = {
   /** 상호 */
-  name: '스펙트럼(spectrum)',
+  name: '더비서',
   /** 대표자 */
-  ceo: '나규태',
+  ceo: '박진수',
   /** 사업자등록번호 */
-  bizNo: '244-20-02381',
-  /** 통신판매업 신고번호 */
-  mailOrderNo: '2026-다산-0719',
-  address: '경기도 남양주시 다산중앙로82번안길 166-46, 2층 207-S37호 (코워크시티)',
+  bizNo: '309-04-96056',
+  /** 통신판매업 신고번호 (새 사업자로 신고 후 채움) */
+  mailOrderNo: null,
+  address: '서울특별시 서대문구 이화여대7길 37, 3층 가71호 (대현동)',
   /** 고객센터 전화 */
   phone: '010-9109-2682',
   /** 고객센터 이메일 */
   email: 'spectrum.mesh@gmail.com',
   /** 개인정보 보호책임자 (이름 · 직책) */
-  privacyOfficer: '나규태 (대표)',
+  privacyOfficer: '박진수 (대표)',
   privacyEmail: 'spectrum.mesh@gmail.com',
 };
 
