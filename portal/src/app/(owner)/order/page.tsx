@@ -255,7 +255,7 @@ export default function OrderTab() {
                 <div className="on-order-its">{o.items.map((i) => `${i.name}\u00a0×\u00a0${i.qty}`).join(' · ')}</div>
                 {o.hqNote && <div className="on-order-hq">본사: {o.hqNote}</div>}
                 {o.orderDate === S.cutoff.today && open && ['SUBMITTED', 'CONFIRMED'].includes(o.status) && (
-                  <button type="button" className="tb-btn tb-btn-white is-s" onClick={() => void cancel(o)}>
+                  <button type="button" className="tb-btn is-s is-quiet" onClick={() => void cancel(o)}>
                     발주 취소
                   </button>
                 )}
