@@ -1033,16 +1033,24 @@ html[data-mood='krea'] body.op-body {
 .on-card .on-sig canvas {
   background: var(--white) !important;
 }
-/* 회색 카드 위 보조 버튼 = Krea 흰 버튼 (흰 면 + 옅은 그림자 --tb-shadow-btn) */
+/* 회색 카드 위 버튼 = 검정. 더 중요한 버튼이 옆에 있으면 진한 회색 (본사와 같은 규칙) */
 .on-card .tb-btn:not(.tb-btn-pri):not(.tb-btn-dark):not(.tb-btn-text) {
-  background: var(--white);
-  box-shadow: var(--tb-shadow-btn);
+  background: var(--tb-onblock-btn);
+  color: var(--white);
 }
 .on-card .tb-btn:not(.tb-btn-pri):not(.tb-btn-dark):not(.tb-btn-text):hover {
-  background: var(--cool-25);
+  background: var(--tb-onblock-btn-hover);
 }
-.on-card .tb-btn:not(.tb-btn-pri):not(.tb-btn-dark):not(.tb-btn-text):disabled {
-  box-shadow: none;
+.on-card .tb-btn:not(.tb-btn-pri):not(.tb-btn-dark):not(.tb-btn-text):is(:has(~ .tb-btn-pri), :has(~ .tb-btn-dark), .tb-btn-pri ~ *, .tb-btn-dark ~ *, .tb-btn:not(.tb-btn-text) ~ *, .is-quiet) {
+  background: var(--tb-onblock-bg);
+  color: var(--tb-text);
+}
+.on-card .tb-btn:not(.tb-btn-pri):not(.tb-btn-dark):not(.tb-btn-text):is(:has(~ .tb-btn-pri), :has(~ .tb-btn-dark), .tb-btn-pri ~ *, .tb-btn-dark ~ *, .tb-btn:not(.tb-btn-text) ~ *, .is-quiet):hover {
+  background: var(--tb-onblock-hover);
+}
+.on-card .tb-btn:not(.tb-btn-pri):not(.tb-btn-dark):not(.tb-btn-text):is(:disabled, .tb-btn):disabled {
+  background: var(--tb-onblock-bg);
+  color: var(--tb-text-off);
 }
 .on-art-f {
   display: flex;
