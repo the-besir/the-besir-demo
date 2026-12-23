@@ -87,7 +87,7 @@ export function CompanyFooter({ className }: { className?: string }) {
         상호 <Fill v={c.name} label="상호" /> · 대표자 <Fill v={c.ceo} label="대표자" /> · 사업자등록번호 <Fill v={c.bizNo} label="사업자등록번호" />
       </p>
       <p>
-        통신판매업 신고번호 <Fill v={c.mailOrderNo} label="통신판매업 신고번호" /> · 주소 <Fill v={c.address} label="주소" />
+        주소 <Fill v={c.address} label="주소" />
       </p>
       <p>
         고객센터 <Fill v={c.phone} label="전화" /> · <Fill v={c.email} label="이메일" />
