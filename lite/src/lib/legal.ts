@@ -6,15 +6,13 @@
 export const LEGAL_VERSION = '2026-12-21';
 export const EFFECTIVE = '2026년 12월 21일';
 
-export const COMPANY: Record<'name' | 'ceo' | 'bizNo' | 'mailOrderNo' | 'address' | 'phone' | 'email' | 'privacyOfficer' | 'privacyEmail', string | null> = {
+export const COMPANY: Record<'name' | 'ceo' | 'bizNo' | 'address' | 'phone' | 'email' | 'privacyOfficer' | 'privacyEmail', string | null> = {
   /** 상호 */
   name: '더비서',
   /** 대표자 */
   ceo: '박진수',
   /** 사업자등록번호 */
   bizNo: '309-04-96056',
-  /** 통신판매업 신고번호 (새 사업자로 신고 후 채움) */
-  mailOrderNo: null,
   address: '서울특별시 서대문구 이화여대7길 37, 3층 가71호 (대현동)',
   /** 고객센터 전화 */
   phone: '010-9109-2682',
