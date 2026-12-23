@@ -17,10 +17,10 @@ export const COMPANY: Record<'name' | 'ceo' | 'bizNo' | 'address' | 'phone' | 'e
   /** 고객센터 전화 */
   phone: '010-6631-1118',
   /** 고객센터 이메일 */
-  email: 'spectrum.mesh@gmail.com',
+  email: 'thebesir.info@gmail.com',
   /** 개인정보 보호책임자 (이름 · 직책) */
   privacyOfficer: '박진수 (대표)',
-  privacyEmail: 'spectrum.mesh@gmail.com',
+  privacyEmail: 'thebesir.info@gmail.com',
 };
 
 export const SERVICE = '더비서 라이트';

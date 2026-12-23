@@ -47,7 +47,7 @@ export default function SettingsPage() {
         </SettingsGroup>
 
         <SettingsGroup title="도움">
-          <SettingsRow href="mailto:spectrum.mesh@gmail.com" icon={<Headphones className="size-[18px]" />} title="고객센터" detail="평일 10시 ~ 18시" />
+          <SettingsRow href="mailto:thebesir.info@gmail.com" icon={<Headphones className="size-[18px]" />} title="고객센터" detail="평일 10시 ~ 18시" />
         </SettingsGroup>
 
         <SettingsGroup title="약관 및 정책">
