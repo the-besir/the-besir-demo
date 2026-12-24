@@ -5,8 +5,7 @@
  * 카카오 · 네이버에서 받은 값은 미리 채워 두고, 빠진 것만 사장님이 채운다. 다 채우면 네이버 연결(매장)로.
  */
 import { AGE_LABEL, AGE_RANGES, GENDER_LABEL, type AgeRange, type Gender } from '@lite/shared';
-import { Button, Field, Input, Segmented, Spinner, useToast } from '@lite/ui';
-import { ShieldCheck } from 'lucide-react';
+import { Chip, FieldGroup, Button, Field, Input, Segmented, Spinner, useToast, ShieldCheck } from '@lite/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/logo';
@@ -66,50 +65,41 @@ export default function SignupPage() {
     );
 
   return (
-    <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-lg flex-col px-5">
+    <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-lg flex-col px-4 lg:justify-center">
       <div className="flex h-14 items-center">
         <Logo size={24} />
       </div>
-      <div className="flex flex-1 flex-col pt-6">
-        <h1 className="text-[26px] leading-tight font-extrabold tracking-tight">사장님 정보를 확인해 주세요</h1>
-        <p className="mt-2 text-[15px] text-ink-3">로그인한 계정에서 받은 정보예요. 빠진 것만 채워 주세요.</p>
+      <div className="flex flex-1 flex-col pt-6 lg:flex-none">
+        <h1 className="text-2xl font-semibold">사장님 정보를 확인해 주세요</h1>
+        <p className="mt-2 text-base text-ink-2">로그인한 계정에서 받은 정보예요. 빠진 것만 채워 주세요.</p>
 
-        <div className="mt-8 flex flex-col gap-5">
+        <div className="mt-8 flex flex-col gap-6">
           <Field label="이름">
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="홍길동" autoComplete="name" maxLength={40} />
           </Field>
-          <Field label="성별">
-            <Segmented className="flex w-full [&>button]:flex-1" value={gender as Gender} onChange={(v) => setGender(v)} options={(['M', 'F'] as Gender[]).map((g) => ({ value: g, label: GENDER_LABEL[g] }))} />
-          </Field>
-          <Field label="연령대">
-            <div className="grid grid-cols-4 gap-2">
+          <FieldGroup label="성별">
+            <Segmented full value={gender as Gender} onChange={(v) => setGender(v)} options={(['M', 'F'] as Gender[]).map((g) => ({ value: g, label: GENDER_LABEL[g] }))} />
+          </FieldGroup>
+          <FieldGroup label="연령대">
+            <div className="flex flex-wrap gap-2">
               {AGE_RANGES.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  onClick={() => setAge(a)}
-                  className={
-                    age === a
-                      ? 'h-11 rounded-xl border-2 border-brand bg-brand-soft text-[14px] font-bold text-brand-ink'
-                      : 'h-11 rounded-xl border border-line bg-card text-[14px] font-medium text-ink-2'
-                  }
-                >
+                <Chip key={a} active={age === a} onClick={() => setAge(a)}>
                   {AGE_LABEL[a]}
-                </button>
+                </Chip>
               ))}
             </div>
-          </Field>
+          </FieldGroup>
           <Field label="휴대폰 번호" error={phone && !phoneOk ? '010-1234-5678 모양으로 적어 주세요' : undefined}>
             <Input inputMode="tel" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="010-1234-5678" autoComplete="tel" />
           </Field>
         </div>
 
-        <div className="mt-6 flex gap-3 rounded-xl bg-muted p-3.5 text-[13px] leading-relaxed text-ink-2">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ink-3" />
-          <span>서비스 안내 · 본인 확인에만 쓰고, 다른 곳에 주지 않아요.</span>
-        </div>
+        <p className="mt-6 flex gap-2 text-label text-ink-2">
+          <ShieldCheck className="size-5 shrink-0" />
+          서비스 안내 · 본인 확인에만 쓰고, 다른 곳에 주지 않아요.
+        </p>
 
-        <div className="mt-auto pt-8 pb-4">
+        <div className="mt-auto pt-8 pb-4 lg:mt-0">
           <Button size="lg" block onClick={save} loading={busy} disabled={!ok}>
             다음
           </Button>

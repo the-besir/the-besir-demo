@@ -33,7 +33,7 @@ export default function ThirdPartyPage() {
             ],
           ]}
         />
-        <p className="text-[13px] text-ink-3">Meta Platforms, Inc. 는 미국 회사로, 위 제공은 국외로 이전됩니다. 이전 국가: 미국 · 이전 방법: 서비스 이용 시 암호화된 통신망으로 전송.</p>
+        <p className="text-label text-ink-2">Meta Platforms, Inc. 는 미국 회사로, 위 제공은 국외로 이전됩니다. 이전 국가: 미국 · 이전 방법: 서비스 이용 시 암호화된 통신망으로 전송.</p>
       </Article>
 
       <Article n={2} title="동의를 거부할 권리">
@@ -47,7 +47,7 @@ export default function ThirdPartyPage() {
       <Article n={3} title="그 밖의 사항">
         <p>
           회사가 서비스 운영을 위해 맡기는 처리(결제, 서버, AI 등)는 제3자 제공이 아닌 처리 위탁으로,{' '}
-          <Link href="/privacy" className="font-semibold text-brand underline">
+          <Link href="/privacy" className="font-semibold text-brand-mark underline">
             개인정보 처리방침
           </Link>
           에 적습니다. 이 동의는 {EFFECTIVE}부터 적용합니다.

@@ -5,23 +5,23 @@ import { COMPANY, EFFECTIVE, LEGAL_DOCS } from '@/lib/legal';
 
 export function LegalPage({ title, path, intro, children }: { title: string; path: string; intro?: ReactNode; children: ReactNode }) {
   return (
-    <div className="pt-safe pb-safe mx-auto max-w-3xl px-5 py-10 lg:py-14">
-      <nav className="scrollbar-none -mx-5 mb-6 flex gap-1.5 overflow-x-auto px-5" aria-label="약관">
+    <div className="pt-safe pb-safe mx-auto max-w-3xl px-4 py-8 lg:py-16">
+      <nav className="scrollbar-none -mx-4 mb-8 flex gap-2 overflow-x-auto px-4" aria-label="약관">
         {LEGAL_DOCS.map((d) => (
           <Link
             key={d.href}
             href={d.href}
             aria-current={d.href === path ? 'page' : undefined}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold ${d.href === path ? 'bg-ink text-card' : 'bg-muted text-ink-2'}`}
+            className={`flex h-9 shrink-0 items-center rounded-full px-4 text-label font-medium ${d.href === path ? 'bg-inverse text-inverse-ink' : 'bg-muted text-ink'}`}
           >
             {d.title}
           </Link>
         ))}
       </nav>
-      <h1 className="text-2xl font-extrabold lg:text-3xl">{title}</h1>
-      <p className="mt-2 text-[13px] text-ink-3">시행일 {EFFECTIVE}</p>
-      {intro && <div className="mt-6 text-[15px] leading-relaxed text-ink-2">{intro}</div>}
-      <div className="mt-8 flex flex-col gap-9">{children}</div>
+      <h1 className="text-2xl font-semibold lg:text-3xl">{title}</h1>
+      <p className="mt-2 text-label text-ink-2">시행일 {EFFECTIVE}</p>
+      {intro && <div className="mt-6 text-base text-ink-2">{intro}</div>}
+      <div className="mt-8 flex flex-col gap-10">{children}</div>
       <CompanyFooter />
     </div>
   );
@@ -30,28 +30,28 @@ export function LegalPage({ title, path, intro, children }: { title: string; pat
 export function Article({ n, title, children }: { n?: number; title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="text-[17px] font-bold">{n != null ? `제${n}조 (${title})` : title}</h2>
-      <div className="mt-3 flex flex-col gap-2.5 text-[15px] leading-relaxed text-ink-2">{children}</div>
+      <h2 className="text-lg font-semibold">{n != null ? `제${n}조 (${title})` : title}</h2>
+      <div className="mt-3 flex flex-col gap-3 text-base font-normal text-ink">{children}</div>
     </section>
   );
 }
 
 export function Ol({ children }: { children: ReactNode }) {
-  return <ol className="flex list-decimal flex-col gap-1.5 pl-5 marker:text-ink-3">{children}</ol>;
+  return <ol className="flex list-decimal flex-col gap-2 pl-5 marker:text-ink-2">{children}</ol>;
 }
 
 export function Ul({ children }: { children: ReactNode }) {
-  return <ul className="flex list-disc flex-col gap-1.5 pl-5 marker:text-ink-3">{children}</ul>;
+  return <ul className="flex list-disc flex-col gap-2 pl-5 marker:text-ink-2">{children}</ul>;
 }
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="-mx-5 overflow-x-auto px-5">
-      <table className="w-full min-w-[560px] border-collapse text-left text-[13px] leading-relaxed">
+    <div className="-mx-4 overflow-x-auto px-4">
+      <table className="w-full min-w-[560px] border-collapse text-left text-sm">
         <thead>
           <tr>
             {head.map((h) => (
-              <th key={h} className="border-y border-line-strong bg-muted px-3 py-2 font-semibold text-ink">
+              <th key={h} className="border-b border-line px-3 py-3 text-label font-medium text-ink">
                 {h}
               </th>
             ))}
@@ -61,7 +61,7 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((c, k) => (
-                <td key={k} className="border-b border-line px-3 py-2 align-top text-ink-2">
+                <td key={k} className="border-b border-line px-3 py-3 align-top text-ink">
                   {c}
                 </td>
               ))}
@@ -76,13 +76,13 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 /** 아직 안 채운 회사 정보 · 업체 정보 */
 export function Fill({ v, label }: { v: string | null | undefined; label: string }) {
   if (v) return <>{v}</>;
-  return <mark className="rounded bg-warn-soft px-1 text-warn">[{label}]</mark>;
+  return <mark className="rounded-[6px] bg-warn-soft px-1 text-warn">[{label}]</mark>;
 }
 
 export function CompanyFooter({ className }: { className?: string }) {
   const c = COMPANY;
   return (
-    <footer className={className ?? 'mt-14 border-t border-line pt-6 text-[12px] leading-relaxed text-ink-3'}>
+    <footer className={className ?? 'mt-14 border-t border-line pt-6 text-xs text-ink-2'}>
       <p>
         상호 <Fill v={c.name} label="상호" /> · 대표자 <Fill v={c.ceo} label="대표자" /> · 사업자등록번호 <Fill v={c.bizNo} label="사업자등록번호" />
       </p>

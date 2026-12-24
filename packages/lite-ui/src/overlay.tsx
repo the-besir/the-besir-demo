@@ -1,8 +1,8 @@
 'use client';
 
-import { X } from 'lucide-react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from './icons';
 import { cn, useEscape } from './primitives';
 
 /**
@@ -52,17 +52,19 @@ export function Sheet({
           className,
         )}
       >
-        {!full && <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-line-strong lg:hidden" />}
+        {!full && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line-strong lg:hidden" />}
         {(title || full) && (
-          <div className={cn('flex items-center gap-3 px-5 pt-4 pb-3', full && 'pt-safe border-b border-line lg:border-0 lg:pt-4')}>
-            <div className="min-w-0 flex-1 text-[17px] font-bold">{title}</div>
-            <button onClick={onClose} className="-mr-2 flex size-9 items-center justify-center rounded-full text-ink-3 hover:bg-muted" aria-label="닫기">
+          <div className={cn('lg:px-6 lg:pt-5', full && 'pt-safe')}>
+            <div className="flex min-h-14 items-center gap-3 px-4 lg:min-h-10 lg:px-0">
+            <h2 className="min-w-0 flex-1 text-xl font-semibold">{title}</h2>
+            <button onClick={onClose} className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-muted lg:-mr-2 lg:size-10" aria-label="닫기">
               <X className="size-5" />
             </button>
+            </div>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">{children}</div>
-        {footer && <div className="pb-safe border-t border-line bg-card px-5 pt-3 lg:rounded-b-2xl lg:pb-4">{footer}</div>}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-6 lg:px-6">{children}</div>
+        {footer && <div className="bg-card px-4 pt-2 pb-[calc(16px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] lg:rounded-b-2xl lg:px-6 lg:pb-6">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -87,18 +89,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+var(--lite-safe-bottom,env(safe-area-inset-bottom)))] z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(92px+var(--lite-safe-bottom,env(safe-area-inset-bottom)))] z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6">
         {items.map((t) => (
           <div
             key={t.id}
             className={cn(
-              'pointer-events-auto flex max-w-md animate-toast-in items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-pop',
-              t.tone === 'bad' ? 'bg-bad' : 'bg-[#1d2027]',
+              'pointer-events-auto flex max-w-md animate-toast-in items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-pop',
+              t.tone === 'bad' ? 'bg-bad-fill text-white' : 'bg-inverse text-inverse-ink',
             )}
           >
             <span className="min-w-0 flex-1">{t.text}</span>
             {t.action && (
-              <button className="font-bold text-[#a9a2ff]" onClick={t.action.onClick}>
+              <button className="shrink-0 font-semibold underline underline-offset-4" onClick={t.action.onClick}>
                 {t.action.label}
               </button>
             )}

@@ -1,9 +1,7 @@
 'use client';
 
 import { ago, num, POST_CHANNEL_LABEL, type Post } from '@lite/shared';
-import { Badge, Button, Card, Empty, Segmented, Sheet, Skeleton, useToast } from '@lite/ui';
-import { CalendarClock, Eye, Heart, ImagePlus, MessageCircle, Plus, RotateCw, Sparkles, Trash2 } from 'lucide-react';
-import Link from 'next/link';
+import { ExternalLink, Badge, Button, Empty, Segmented, Sheet, Skeleton, useToast, CalendarClock, Eye, Heart, MessageCircle, RotateCw, Sparkles, Trash } from '@lite/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell';
@@ -13,8 +11,8 @@ import { invalidate, useQuery } from '@/lib/query';
 
 const STATUS: Record<Post['status'], { label: string; tone: 'neutral' | 'brand' | 'ok' | 'warn' | 'bad' | 'info' }> = {
   draft: { label: '임시 저장', tone: 'neutral' },
-  scheduled: { label: '예약됨', tone: 'brand' },
-  publishing: { label: '올리는 중', tone: 'info' },
+  scheduled: { label: '예약됨', tone: 'info' },
+  publishing: { label: '올리는 중', tone: 'neutral' },
   done: { label: '게시됨', tone: 'ok' },
   partial: { label: '일부 실패', tone: 'warn' },
   failed: { label: '실패', tone: 'bad' },
@@ -55,24 +53,26 @@ export default function PostsPage() {
         title="게시물"
         sub="인스타그램 · 스레드에 올린 글과 예약"
         action={
-          <Button className="hidden lg:inline-flex" onClick={() => router.push('/posts/new')}>
-            <Sparkles className="size-4" /> AI 게시글 만들기
-          </Button>
+          <div className="hidden lg:block">
+            <Button onClick={() => router.push('/posts/new')}>
+              <Sparkles className="size-5" /> AI 게시글 만들기
+            </Button>
+          </div>
         }
       />
 
-      <Link href="/posts/new" className="mb-5 flex items-center gap-4 rounded-2xl bg-gradient-to-br from-brand to-[#8b5cf6] p-5 text-white shadow-card lg:hidden">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-white/20">
-          <ImagePlus className="size-6" />
-        </span>
-        <span className="flex-1">
-          <span className="block text-[16px] font-bold">사진 한 장이면 충분해요</span>
-          <span className="block text-[13px] opacity-85">AI 가 캡션 · 해시태그를 3가지로 써 드려요</span>
-        </span>
-      </Link>
+      {/* 휴대폰: 만들기 안내 + 버튼 한 덩어리 */}
+      <div className="lt-box mb-5 lg:hidden">
+        <p className="text-lg font-semibold">사진 한 장이면 충분해요</p>
+        <p className="mt-1 text-sm text-ink-2">AI 가 글과 해시태그를 3가지로 써 드려요</p>
+        <Button size="lg" block className="mt-4" onClick={() => router.push('/posts/new')}>
+          <Sparkles className="size-5" /> AI 게시글 만들기
+        </Button>
+      </div>
 
       <Segmented
-        className="mb-4"
+        full
+        className="mb-4 lg:inline-flex"
         value={tab}
         onChange={setTab}
         options={[
@@ -89,130 +89,122 @@ export default function PostsPage() {
           ))}
         </div>
       ) : !posts.length ? (
-        <Card>
-          <Empty icon={<CalendarClock className="size-7" />} title="아직 게시물이 없어요" sub="오늘의 메뉴 사진 한 장으로 시작해 보세요." action={<Button onClick={() => router.push('/posts/new')}>게시글 만들기</Button>} />
-        </Card>
+        <Empty icon={<CalendarClock className="size-8" />} title="아직 게시물이 없어요" sub="오늘의 메뉴 사진 한 장으로 시작해 보세요." />
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 lg:gap-x-5 lg:gap-y-8 xl:grid-cols-4">
           {posts.map((p) => (
-            <button key={p.id} onClick={() => setOpen(p)} className="group overflow-hidden rounded-2xl bg-card text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-pop">
-              <div className="relative aspect-[4/5] bg-muted">
-                {p.media[0] && <Thumb m={p.media[0]} className="size-full object-cover" />}
-                <Badge tone={STATUS[p.status].tone} className="absolute top-2 left-2 shadow-sm">
-                  {STATUS[p.status].label}
-                </Badge>
-                <RenderBadge p={p} className="absolute bottom-2 left-2 shadow-sm" />
-              </div>
-              <div className="p-3">
-                <p className="line-clamp-2 text-[13px] leading-snug font-medium">{p.caption.split('\n')[0]}</p>
-                <p className="mt-1.5 text-[11px] text-ink-3">{when(p)}</p>
-                {p.stats && (
-                  <div className="mt-2 flex gap-3 text-[11px] text-ink-2">
-                    <span className="inline-flex items-center gap-1"><Heart className="size-3" />{num(p.stats.likes)}</span>
-                    <span className="inline-flex items-center gap-1"><MessageCircle className="size-3" />{num(p.stats.comments)}</span>
-                    <span className="inline-flex items-center gap-1"><Eye className="size-3" />{num(p.stats.reach)}</span>
-                  </div>
-                )}
-              </div>
+            <button key={p.id} onClick={() => setOpen(p)} className="group flex min-w-0 flex-col text-left">
+              <span className="block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-muted">{p.media[0] && <Thumb m={p.media[0]} className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]" />}</span>
+              <span className="mt-3 flex flex-wrap items-center gap-2">
+                <Badge tone={STATUS[p.status].tone}>{STATUS[p.status].label}</Badge>
+                <RenderBadge p={p} />
+              </span>
+              <span className="mt-2 line-clamp-2 text-sm font-medium">{p.caption.split('\n')[0]}</span>
+              <span className="mt-1 block text-xs text-ink-2">{when(p)}</span>
+              {p.stats && (
+                <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2 tabular">
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="size-4" aria-label="좋아요" />
+                    {num(p.stats.likes)}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle className="size-4" aria-label="댓글" />
+                    {num(p.stats.comments)}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="size-4" aria-label="본 사람" />
+                    {num(p.stats.reach)}
+                  </span>
+                </span>
+              )}
             </button>
           ))}
         </div>
       )}
 
-      <Link
-        href="/posts/new"
-        aria-label="게시글 만들기"
-        className="fixed right-5 bottom-[calc(80px+var(--lite-safe-bottom,env(safe-area-inset-bottom)))] z-30 flex size-14 items-center justify-center rounded-full bg-brand text-white shadow-pop active:scale-95 lg:hidden"
-      >
-        <Plus className="size-7" />
-      </Link>
-
       <Sheet open={!!open} onClose={() => setOpen(null)} title="게시물" size="lg">
         {open && (
-          <div className="flex flex-col gap-4 lg:flex-row">
-            {open.media[0] && <Thumb m={open.media[0]} controls className="aspect-[4/5] w-full rounded-2xl object-cover lg:w-64" />}
+          <div className="flex flex-col gap-5 lg:flex-row lg:gap-6">
+            {open.media[0] && <Thumb m={open.media[0]} controls className="aspect-[4/5] w-full rounded-2xl object-cover lg:w-64 lg:self-start" />}
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 <Badge tone={STATUS[open.status].tone}>{STATUS[open.status].label}</Badge>
                 {open.channels.map((c) => (
                   <Badge key={c}>{POST_CHANNEL_LABEL[c]}</Badge>
                 ))}
               </div>
-              <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap">{open.caption}</p>
+              <p className="mt-3 text-base whitespace-pre-wrap">{open.caption}</p>
               <p className="mt-2 text-sm text-info">{open.hashtags.map((h) => `#${h}`).join(' ')}</p>
-              <p className="mt-3 text-xs text-ink-3">{when(open)}</p>
+              <p className="mt-3 text-xs text-ink-2">{when(open)}</p>
               {/* 올린 곳마다 결과: 게시됨(링크) · 실패 · 건너뜀(이유) */}
-              <ul className="mt-3 divide-y divide-line rounded-xl border border-line text-[13px]">
+              <ul className="mt-5 divide-y divide-line border-y border-line text-sm">
                 {open.targets.map((t) => (
-                  <li key={t.channel} className="flex flex-col gap-1 px-3 py-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold">{POST_CHANNEL_LABEL[t.channel]}</span>
-                      <span className="flex items-center gap-2">
-                        {t.url && (
-                          <a href={t.url} target="_blank" rel="noreferrer" className="font-semibold text-brand">
-                            보기
-                          </a>
-                        )}
-                        <Badge tone={TARGET[t.status].tone}>{TARGET[t.status].label}</Badge>
-                      </span>
+                  <li key={t.channel} className="flex flex-col gap-1 py-3">
+                    <div className="flex min-h-7 items-center gap-2">
+                      <span className="font-medium">{POST_CHANNEL_LABEL[t.channel]}</span>
+                      <Badge tone={TARGET[t.status].tone}>{TARGET[t.status].label}</Badge>
+                      {t.url && (
+                        <a href={t.url} target="_blank" rel="noreferrer" className="relative ml-auto flex h-7 items-center gap-1 pl-2 text-label font-medium text-ink-2 after:absolute after:-inset-2 hover:text-ink">
+                          보기 <ExternalLink className="size-4" />
+                        </a>
+                      )}
                     </div>
-                    {t.error && <p className="whitespace-pre-wrap text-bad">{t.error}</p>}
+                    {t.error && <p className="text-label whitespace-pre-wrap text-bad">{t.error}</p>}
                   </li>
                 ))}
               </ul>
-              {(open.status === 'failed' || open.status === 'partial') && (
-                <Button
-                  className="mt-5"
-                  loading={retrying}
-                  onClick={async () => {
-                    setRetrying(true);
-                    try {
-                      setOpen(await api.retryPost(open.id));
-                      invalidate(`posts:${storeId}`);
-                      toast(open.status === 'partial' ? '실패한 곳에만 다시 올리고 있어요' : '다시 올리고 있어요');
-                    } catch (e) {
-                      toast((e as Error).message || '다시 올리지 못했어요', { tone: 'bad' });
-                    } finally {
-                      setRetrying(false);
-                    }
-                  }}
-                >
-                  <RotateCw className="size-4" /> 다시 올리기
-                </Button>
-              )}
-              {(open.status === 'failed' || open.status === 'canceled') && (
-                <Button
-                  variant="outline"
-                  className="mt-5 ml-2"
-                  onClick={async () => {
-                    if (!confirm('이 게시물을 지울까요? 사진 · 영상도 같이 지워져요.')) return;
-                    try {
+              <div className="mt-5 flex gap-2 empty:hidden">
+                {(open.status === 'failed' || open.status === 'canceled') && (
+                  <Button
+                    variant="dangerSoft"
+                    onClick={async () => {
+                      if (!confirm('이 게시물을 지울까요? 사진 · 영상도 같이 지워져요.')) return;
+                      try {
+                        await api.deletePost(open.id);
+                        invalidate(`posts:${storeId}`);
+                        setOpen(null);
+                        toast('게시물을 지웠어요');
+                      } catch (e) {
+                        toast((e as Error).message || '지우지 못했어요', { tone: 'bad' });
+                      }
+                    }}
+                  >
+                    <Trash className="size-5" /> 지우기
+                  </Button>
+                )}
+                {(open.status === 'failed' || open.status === 'partial') && (
+                  <Button
+                    loading={retrying}
+                    onClick={async () => {
+                      setRetrying(true);
+                      try {
+                        setOpen(await api.retryPost(open.id));
+                        invalidate(`posts:${storeId}`);
+                        toast(open.status === 'partial' ? '실패한 곳에만 다시 올리고 있어요' : '다시 올리고 있어요');
+                      } catch (e) {
+                        toast((e as Error).message || '다시 올리지 못했어요', { tone: 'bad' });
+                      } finally {
+                        setRetrying(false);
+                      }
+                    }}
+                  >
+                    {!retrying && <RotateCw className="size-5" />} 다시 올리기
+                  </Button>
+                )}
+                {open.status === 'scheduled' && (
+                  <Button
+                    variant="dangerSoft"
+                    onClick={async () => {
                       await api.deletePost(open.id);
                       invalidate(`posts:${storeId}`);
                       setOpen(null);
-                      toast('게시물을 지웠어요');
-                    } catch (e) {
-                      toast((e as Error).message || '지우지 못했어요', { tone: 'bad' });
-                    }
-                  }}
-                >
-                  <Trash2 className="size-4" /> 삭제
-                </Button>
-              )}
-              {open.status === 'scheduled' && (
-                <Button
-                  variant="outline"
-                  className="mt-5"
-                  onClick={async () => {
-                    await api.deletePost(open.id);
-                    invalidate(`posts:${storeId}`);
-                    setOpen(null);
-                    toast('예약을 취소했어요');
-                  }}
-                >
-                  <Trash2 className="size-4" /> 예약 취소
-                </Button>
-              )}
+                      toast('예약을 취소했어요');
+                    }}
+                  >
+                    <Trash className="size-5" /> 예약 취소
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}

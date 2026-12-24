@@ -1,8 +1,7 @@
 'use client';
 
 import { POST_CHANNEL_LABEL, type AiJobState, type CaptionDraft, type PostChannel, type PostMediaInput, type PostTemplate } from '@lite/shared';
-import { Avatar, Button, Card, Chip, Input, Textarea, canvasBlob, cn, loadImage, renderTemplate, useToast } from '@lite/ui';
-import { Ban, Bookmark, Check, Heart, ImagePlus, Loader2, MessageCircle, Send, Sparkles, X } from 'lucide-react';
+import { ChevronRight, Refresh, Pick, Field, Segmented, Avatar, Button, Card, Chip, Input, Textarea, canvasBlob, cn, loadImage, renderTemplate, useToast, Ban, Bookmark, Check, Heart, ImagePlus, Loader, MessageCircle, Send, Sparkles, X } from '@lite/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -35,15 +34,16 @@ const CHANNELS: { key: PostChannel; needs: 'ig' | 'th'; hint: string }[] = [
 ];
 type IgKind = 'ig' | 'reel' | 'story';
 
+/** 순서대로 하나씩. 다 채우면 번호 자리가 체크로 바뀐다 */
 function Step({ n, title, children, done }: { n: number; title: string; children: React.ReactNode; done?: boolean }) {
   return (
-    <section className="rounded-2xl bg-card p-5 shadow-card">
-      <h3 className="mb-3.5 flex items-center gap-2.5 text-[15px] font-bold">
-        <span className={cn('flex size-6 items-center justify-center rounded-full text-xs font-bold', done ? 'bg-brand text-white' : 'bg-muted text-ink-2')}>{done ? <Check className="size-3.5" strokeWidth={3} /> : n}</span>
+    <Card first={n === 1}>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold">
+        <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-label font-medium', done ? 'bg-brand text-brand-on' : 'bg-muted text-ink-2')}>{done ? <Check className="size-4" /> : n}</span>
         {title}
-      </h3>
+      </h2>
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -210,24 +210,24 @@ function Composer() {
 
   return (
     <div>
-      <PageHeader title="AI 게시글 만들기" sub="사진과 한 줄 메모면 AI 가 캡션을 3가지로 써요" back="/posts" />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
-        <div className="flex flex-col gap-4">
+      <PageHeader title="AI 게시글 만들기" sub="사진과 한 줄 메모면 AI 가 글을 3가지로 써요" back="/posts" />
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+        <div className="flex min-w-0 flex-col lg:gap-5">
           <Step n={1} title="사진 · 영상" done={media.length > 0}>
-            <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5">
+            <div className="scrollbar-none -mx-4 lg:-mx-7 flex gap-2 overflow-x-auto px-4 lg:px-7">
               {media.map((m, i) => (
                 <div key={m.url} className="relative size-24 shrink-0 overflow-hidden rounded-xl bg-muted">
                   {m.kind === 'video' ? <video src={m.local} className="size-full object-cover" muted /> : <img src={m.local} alt="" className="size-full object-cover" />}
-                  <button onClick={() => setMedia((v) => v.filter((_, k) => k !== i))} className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-full bg-black/55 text-white" aria-label="빼기">
-                    <X className="size-3.5" />
+                  <button onClick={() => setMedia((v) => v.filter((_, k) => k !== i))} className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full bg-black/60 text-white after:absolute after:-inset-2" aria-label="빼기">
+                    <X className="size-4" />
                   </button>
-                  {i === 0 && <span className="absolute bottom-1 left-1 rounded bg-black/55 px-1.5 text-[10px] font-semibold text-white">대표</span>}
+                  {i === 0 && <span className="absolute bottom-1 left-1 rounded-[6px] bg-black/60 px-2 text-xs font-medium text-white">대표</span>}
                 </div>
               ))}
               {media.length < 10 && (
-                <button onClick={() => fileRef.current?.click()} className="flex size-24 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-line-strong text-ink-3 hover:border-brand hover:text-brand">
-                  {uploading ? <Loader2 className="size-6 animate-spin" /> : <ImagePlus className="size-6" />}
-                  <span className="text-xs font-semibold">{media.length}/10</span>
+                <button onClick={() => fileRef.current?.click()} className="flex size-24 shrink-0 flex-col items-center justify-center gap-1 rounded-xl bg-tile text-ink-2 hover:bg-tile-hover hover:text-ink">
+                  {uploading ? <Loader className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
+                  <span className="text-xs font-medium tabular">{media.length ? `${media.length} / 10` : '올리기'}</span>
                 </button>
               )}
             </div>
@@ -236,55 +236,45 @@ function Composer() {
 
           <Step n={2} title="템플릿" done={!!tpl}>
             {!media.length ? (
-              <p className="text-[13px] text-ink-3">사진이나 영상을 먼저 올리면 어울리는 템플릿을 보여 드려요.</p>
+              <p className="text-sm text-ink-2">사진이나 영상을 먼저 올리면 어울리는 템플릿을 보여 드려요.</p>
             ) : (
               <>
-                <div className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
-                  <button
-                    onClick={() => setTplId(null)}
-                    className={cn('flex w-28 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border p-3 text-center transition', !tpl ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line')}
-                    aria-pressed={!tpl}
-                  >
-                    <Ban className="size-5 text-ink-3" />
-                    <span className="text-[13px] font-bold">원본 그대로</span>
-                  </button>
+                <div className="scrollbar-none -mx-4 lg:-mx-7 flex gap-2 overflow-x-auto px-4 lg:px-7 pb-1">
+                  <Pick on={!tpl} onClick={() => setTplId(null)} className="flex w-32 shrink-0 flex-col items-center justify-center gap-2 p-3">
+                    <Ban className="size-5 text-ink-2" />
+                    <span className="text-sm font-medium">원본 그대로</span>
+                  </Pick>
                   {usable.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => setTplId(t.id)}
-                      className={cn('w-28 shrink-0 overflow-hidden rounded-xl border text-left transition', tplId === t.id ? 'border-brand ring-2 ring-brand/15' : 'border-line')}
-                      aria-pressed={tplId === t.id}
-                    >
-                      <TemplatePreview template={t} media={media[0]} texts={{}} storeName={store?.name ?? ''} className="w-full" />
-                      <span className="block truncate px-2 pt-1.5 text-[12px] font-bold">{t.name}</span>
-                      <span className="block px-2 pb-2 text-[11px] text-ink-3">{t.ratio}</span>
-                    </button>
+                    <Pick key={t.id} on={tplId === t.id} onClick={() => setTplId(t.id)} className="flex w-32 shrink-0 flex-col justify-start p-2">
+                      <TemplatePreview template={t} media={media[0]} texts={{}} storeName={store?.name ?? ''} className="w-full overflow-hidden rounded-lg" />
+                      <span className="mt-2 block truncate px-1 text-sm font-medium">{t.name}</span>
+                      <span className="block px-1 pb-1 text-xs text-ink-2">{t.ratio}</span>
+                    </Pick>
                   ))}
                 </div>
                 {tpl && tpl.slots.length > 0 && (
-                  <div className="mt-3 flex flex-col gap-2">
+                  <div className="mt-5 flex flex-col gap-4">
                     {tpl.slots.map((sl) => (
-                      <label key={sl.key} className="block">
-                        <span className="mb-1 block text-[13px] font-semibold text-ink-2">{sl.label}</span>
+                      <Field key={sl.key} label={sl.label}>
                         <Input
                           value={texts[sl.key] ?? ''}
                           maxLength={sl.maxLength}
                           onChange={(e) => setTexts((v) => ({ ...v, [sl.key]: e.target.value }))}
-                          placeholder={sl.key === 'storeName' ? store?.name ?? sl.placeholder : sl.placeholder}
+                          placeholder={sl.key === 'storeName' ? (store?.name ?? sl.placeholder) : sl.placeholder}
                         />
-                      </label>
+                      </Field>
                     ))}
                   </div>
                 )}
-                {tpl && <TemplatePreview template={tpl} media={media[0]} texts={texts} storeName={store?.name ?? ''} className="mx-auto mt-3 w-full max-w-[260px] overflow-hidden rounded-xl lg:hidden" />}
-                {tpl && hasVideo && <p className="mt-2 text-xs text-ink-3">영상은 올린 뒤 서버에서 {tpl.ratio} 로 맞추고 템플릿을 입혀요 (최대 3분).</p>}
+                {tpl && <TemplatePreview template={tpl} media={media[0]} texts={texts} storeName={store?.name ?? ''} className="mx-auto mt-5 w-full max-w-[260px] overflow-hidden rounded-xl lg:hidden" />}
+                {tpl && hasVideo && <p className="mt-2 text-xs text-ink-2">영상은 올린 뒤 서버에서 {tpl.ratio} 로 맞추고 템플릿을 입혀요 (최대 3분).</p>}
               </>
             )}
           </Step>
 
           <Step n={3} title="무엇에 대한 글인가요?" done={memo.trim().length > 0}>
             <Input value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="예: 신메뉴 매운 갈비찜, 이번 주 금요일까지 10% 할인" />
-            <div className="scrollbar-none -mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5">
+            <div className="scrollbar-none -mx-4 lg:-mx-7 mt-3 flex gap-2 overflow-x-auto px-4 lg:px-7">
               {IDEAS.map((i) => (
                 <Chip key={i} onClick={() => setMemo(i)} active={memo === i}>
                   {i}
@@ -299,24 +289,16 @@ function Composer() {
                 const ok = connected(p.key);
                 const on = ok && places[p.key];
                 return (
-                  <button
-                    key={p.key}
-                    disabled={!ok}
-                    onClick={() => togglePlace(p.key)}
-                    className={cn('rounded-xl border p-3 text-left transition disabled:opacity-45', on ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
-                  >
-                    <span className="flex items-center justify-between text-[14px] font-bold">
-                      {p.label}
-                      {on && <Check className="size-4 text-brand" strokeWidth={3} />}
-                    </span>
-                    <span className="text-xs text-ink-3">{ok ? (conns.data?.find((c) => c.channel === p.key)?.account ?? '연결됨') : '연결 필요'}</span>
-                  </button>
+                  <Pick key={p.key} on={on} disabled={!ok} onClick={() => togglePlace(p.key)} className="p-4 pr-10">
+                    <span className="block text-base font-medium">{p.label}</span>
+                    <span className="mt-0.5 block truncate text-xs text-ink-2">{ok ? (conns.data?.find((c) => c.channel === p.key)?.account ?? '연결됨') : '연결 필요'}</span>
+                  </Pick>
                 );
               })}
             </div>
             {conns.data && (!connected('ig') || !connected('th')) && (
-              <Link href="/settings/connections" className="mt-3 inline-block text-[13px] font-semibold text-brand">
-                {!connected('ig') ? '인스타그램' : '스레드'} 연결하기 →
+              <Link href="/settings/connections" className="mt-3 -mb-2 inline-flex h-11 items-center gap-1 text-sm font-medium lg:h-8">
+                {!connected('ig') ? '인스타그램' : '스레드'} 연결하기 <ChevronRight className="size-4" />
               </Link>
             )}
           </Step>
@@ -327,111 +309,106 @@ function Composer() {
                 const ok = connected(c.needs) && places[c.needs];
                 const on = channels.includes(c.key);
                 return (
-                  <button
+                  <Pick
                     key={c.key}
+                    on={on}
                     disabled={!ok}
                     onClick={() => {
                       touchedChannels.current = true;
                       if (c.key === 'th') togglePlace('th');
                       else setIgKinds((v) => (on ? v.filter((x) => x !== c.key) : [...v, c.key as IgKind]));
                     }}
-                    className={cn('rounded-xl border p-3 text-left transition disabled:opacity-45', on ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
+                    className="p-4 pr-8"
                   >
-                    <span className="flex items-center justify-between text-[14px] font-bold">
-                      {POST_CHANNEL_LABEL[c.key]}
-                      {on && <Check className="size-4 text-brand" strokeWidth={3} />}
-                    </span>
-                    <span className="text-xs text-ink-3">{ok ? c.hint : c.needs === 'th' ? '스레드를 고르면' : '인스타를 고르면'}</span>
-                  </button>
+                    <span className="block text-base font-medium">{POST_CHANNEL_LABEL[c.key]}</span>
+                    <span className="mt-0.5 block text-xs text-ink-2">{ok ? c.hint : c.needs === 'th' ? '스레드를 고르면' : '인스타를 고르면'}</span>
+                  </Pick>
                 );
               })}
             </div>
           </Step>
 
-          <Step n={6} title="캡션" done={caption.trim().length > 0}>
+          <Step n={6} title="글" done={caption.trim().length > 0}>
             {!drafts && !writing && (
-              <Button block size="lg" variant="soft" onClick={write} disabled={!canWrite}>
-                <Sparkles className="size-4" /> AI 로 캡션 3개 만들기
+              <Button block size="lg" variant="dark" onClick={write} disabled={!canWrite}>
+                <Sparkles className="size-5" /> AI 로 글 3개 만들기
               </Button>
             )}
             {writing && (
-              <div className="flex flex-col items-center gap-2 rounded-2xl bg-brand-soft/50 py-8 text-center">
-                <Loader2 className="size-6 animate-spin text-brand" />
-                <p className="text-sm font-semibold text-brand-ink">{store?.name} 말투로 쓰고 있어요</p>
-                <p className="text-xs text-ink-3">보통 10~30초 걸려요</p>
+              <div className="flex flex-col items-center gap-1 rounded-2xl bg-tile py-8 text-center">
+                <Loader className="mb-1 size-5 animate-spin text-ink-2" />
+                <p className="text-sm font-medium">{store?.name} 말투로 쓰고 있어요</p>
+                <p className="text-xs text-ink-2">보통 10~30초 걸려요</p>
               </div>
             )}
             {drafts && (
               <>
-                <div className="scrollbar-none -mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1">
+                <div className="scrollbar-none -mx-4 lg:-mx-7 flex snap-x scroll-px-4 gap-2 lg:scroll-px-7 overflow-x-auto px-4 lg:px-7 pb-1">
                   {drafts.map((d, i) => (
-                    <button
-                      key={i}
-                      onClick={() => choose(drafts, i)}
-                      className={cn('w-64 shrink-0 snap-start rounded-2xl border p-3.5 text-left transition', pick === i ? 'border-brand bg-brand-soft/50 ring-2 ring-brand/15' : 'border-line hover:border-line-strong')}
-                    >
-                      <span className="text-xs font-bold text-brand">{d.title}</span>
-                      <span className="mt-1 line-clamp-4 block text-[13px] leading-relaxed whitespace-pre-wrap text-ink-2">{d.caption}</span>
-                    </button>
+                    <Pick key={i} on={pick === i} onClick={() => choose(drafts, i)} className="flex w-64 shrink-0 snap-start flex-col justify-start p-4">
+                      <span className="block pr-8 text-sm font-semibold">{d.title}</span>
+                      <span className="mt-1 line-clamp-4 text-sm whitespace-pre-wrap text-ink-2">{d.caption}</span>
+                    </Pick>
                   ))}
                 </div>
-                <Textarea className="mt-3" rows={6} value={caption} onChange={(e) => setCaption(e.target.value)} />
-                <div className="mt-2 flex flex-wrap gap-1.5">
+                <Textarea aria-label="올릴 글" className="mt-4" rows={6} value={caption} onChange={(e) => setCaption(e.target.value)} />
+                <div className="mt-3 flex flex-wrap gap-2">
                   {tags.map((t) => (
-                    <button key={t} onClick={() => setTags((v) => v.filter((x) => x !== t))} className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold text-info">
-                      #{t} <X className="size-3" />
+                    <button key={t} onClick={() => setTags((v) => v.filter((x) => x !== t))} aria-label={`${t} 빼기`} className="relative inline-flex h-8 items-center gap-1 rounded-full bg-muted pr-2 pl-3 after:absolute after:-inset-y-1.5 after:inset-x-0 text-label text-ink hover:bg-hover">
+                      #{t} <X className="size-4 text-ink-2" />
                     </button>
                   ))}
-                  <button onClick={write} className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink-2">
-                    <Sparkles className="size-3" /> 다시 쓰기
-                  </button>
                 </div>
+                <Button variant="secondary" size="sm" className="mt-4" onClick={write}>
+                  <Refresh className="size-4" /> 다시 쓰기
+                </Button>
               </>
             )}
           </Step>
 
           <Step n={7} title="언제 올릴까요?">
-            <div className="grid grid-cols-2 gap-2">
-              {(['now', 'later'] as const).map((w) => (
-                <button key={w} onClick={() => setWhen(w)} className={cn('h-12 rounded-xl border text-[14px] font-bold transition', when === w ? 'border-brand bg-brand-soft/60 text-brand-ink' : 'border-line text-ink-2')}>
-                  {w === 'now' ? '지금 바로' : '예약'}
-                </button>
-              ))}
-            </div>
-            {when === 'later' && <Input type="datetime-local" className="mt-3" value={at} onChange={(e) => setAt(e.target.value)} />}
+            <Segmented
+              full
+              value={when}
+              onChange={setWhen}
+              options={[
+                { value: 'now', label: '지금 바로' },
+                { value: 'later', label: '예약' },
+              ]}
+            />
+            {when === 'later' && <Input type="datetime-local" aria-label="예약 시각" className="mt-3" value={at} onChange={(e) => setAt(e.target.value)} />}
           </Step>
 
-          <div className="pb-safe sticky bottom-[calc(62px+var(--lite-safe-bottom,env(safe-area-inset-bottom)))] z-20 -mx-4 border-t border-line bg-canvas/90 px-4 py-3 backdrop-blur-xl lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+          <div className="sticky bottom-[calc(76px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] z-20 -mx-4 bg-canvas px-4 py-3 lg:static lg:m-0 lg:p-0">
+            {!canSubmit && <p className="mb-2 text-center text-xs text-ink-2">사진 · 올릴 곳 · 글이 있어야 올릴 수 있어요</p>}
             <Button block size="lg" disabled={!canSubmit} loading={saving} onClick={submit}>
-              {!saving && <Send className="size-4" />}
               {saving && stage ? stage : when === 'later' ? '예약하기' : '지금 올리기'}
             </Button>
-            {!canSubmit && <p className="mt-1.5 text-center text-xs text-ink-3">사진 · 채널 · 캡션이 있어야 올릴 수 있어요</p>}
           </div>
         </div>
 
         {/* 미리보기 */}
         <div className="hidden lg:block">
           <div className="sticky top-8">
-            <p className="mb-2 text-[13px] font-semibold text-ink-3">인스타그램 미리보기</p>
-            <Card className="overflow-hidden">
-              <div className="flex items-center gap-2.5 p-3">
+            <p className="mb-3 text-label font-medium text-ink-2">인스타그램 미리보기</p>
+            <div className="overflow-hidden rounded-2xl ring-1 ring-line">
+              <div className="flex items-center gap-2 p-3">
                 <Avatar name={store?.name ?? null} size={32} />
-                <span className="text-[13px] font-bold">{store?.name}</span>
+                <span className="text-sm font-medium">{store?.name}</span>
               </div>
               <TemplatePreview template={tpl} media={media[0] ?? null} texts={texts} storeName={store?.name ?? ''} />
-              <div className="flex gap-3.5 px-3 pt-3 text-ink">
+              <div className="flex gap-3 px-3 pt-3 text-ink">
                 <Heart className="size-6" />
                 <MessageCircle className="size-6" />
                 <Send className="size-6" />
                 <Bookmark className="ml-auto size-6" />
               </div>
-              <p className="line-clamp-6 px-3 pt-2 pb-4 text-[13px] leading-relaxed whitespace-pre-wrap">
-                <span className="font-bold">{store?.name} </span>
-                {caption || <span className="text-ink-3">캡션이 여기 보여요</span>}
+              <p className="line-clamp-6 px-3 pt-2 pb-4 text-sm whitespace-pre-wrap">
+                <span className="font-semibold">{store?.name} </span>
+                {caption || <span className="text-ink-2">글이 여기 보여요</span>}
                 {tags.length > 0 && <span className="text-info">{'\n' + tags.map((t) => `#${t}`).join(' ')}</span>}
               </p>
-            </Card>
+            </div>
           </div>
         </div>
       </div>

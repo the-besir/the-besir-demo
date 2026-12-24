@@ -1,11 +1,11 @@
 import { BrandLogo } from '@lite/ui';
 
-/** 더비서 로고 + "라이트". size 는 로고 높이(px). */
-export function Logo({ size = 26 }: { size?: number }) {
+/** 더비서 로고 + "라이트" 이름표. size 는 로고 높이(px). */
+export function Logo({ size = 24 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2 text-ink">
       <BrandLogo height={size} />
-      <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-brand-ink">라이트</span>
+      <span className="flex h-5 items-center rounded-[6px] bg-count px-2 text-xs font-medium text-count-ink">라이트</span>
     </span>
   );
 }

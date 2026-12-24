@@ -1,7 +1,6 @@
 'use client';
 
-import { Button, Card, Switch, useToast } from '@lite/ui';
-import { BellRing } from 'lucide-react';
+import { Button, Switch, useToast, BellRing } from '@lite/ui';
 import { useEffect, useState } from 'react';
 import { SettingsGroup, SettingsRow } from '@/components/settings-ui';
 import { PageHeader } from '@/components/shell';
@@ -38,17 +37,15 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl lg:mx-auto">
       <PageHeader title="알림" back="/settings" />
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col lg:gap-5">
         {bridge && pushOk !== true && (
-          <Card className="flex items-center gap-4 p-5">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-              <BellRing className="size-5" />
-            </span>
-            <div className="flex-1">
-              <p className="text-[15px] font-bold">휴대폰 알림을 켜 주세요</p>
-              <p className="text-[13px] text-ink-3">불만 리뷰와 로그인 인증을 바로 알려 드려요</p>
+          <div className="lt-box mb-2 flex items-center gap-3 lg:mb-0">
+            <BellRing className="size-5 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-semibold">휴대폰 알림을 켜 주세요</p>
+              <p className="text-label text-ink-2">불만 리뷰와 로그인 인증을 바로 알려 드려요</p>
             </div>
             <Button
               size="sm"
@@ -60,9 +57,9 @@ export default function NotificationsPage() {
             >
               켜기
             </Button>
-          </Card>
+          </div>
         )}
-        <SettingsGroup title="알림 받을 것">
+        <SettingsGroup first title="받을 알림">
           {ROWS.map((r) => (
             <SettingsRow key={r.key} title={r.title} detail={r.detail} right={<Switch checked={p[r.key]} disabled={r.key === 'challenge'} onChange={(v) => update(r.key, v)} label={r.title} />} />
           ))}

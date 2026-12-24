@@ -1,7 +1,7 @@
 'use client';
 
 import { INDUSTRY_LABEL, type Industry } from '@lite/shared';
-import { Button, Card, Field, Input, useToast } from '@lite/ui';
+import { Chip, FieldGroup, Button, Card, Field, Input, useToast } from '@lite/ui';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell';
 import { api } from '@/lib/api';
@@ -25,21 +25,21 @@ export default function StoreInfoPage() {
 
   if (!store) return null;
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl lg:mx-auto">
       <PageHeader title="매장 정보" back="/settings" />
-      <Card className="flex flex-col gap-4 p-5">
+      <Card first className="flex flex-col gap-6">
         <Field label="매장 이름">
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="업종" hint="AI 가 리뷰 주제를 나눌 때 써요">
-          <div className="flex flex-wrap gap-1.5">
+        <FieldGroup label="업종" hint="AI 가 리뷰 주제를 나눌 때 써요">
+          <div className="flex flex-wrap gap-2">
             {(Object.keys(INDUSTRY_LABEL) as Industry[]).map((k) => (
-              <button key={k} onClick={() => setIndustry(k)} className={`h-9 rounded-full border px-3.5 text-[13px] font-semibold transition ${industry === k ? 'border-ink bg-ink text-card' : 'border-line text-ink-2'}`}>
+              <Chip key={k} active={industry === k} onClick={() => setIndustry(k)}>
                 {INDUSTRY_LABEL[k]}
-              </button>
+              </Chip>
             ))}
           </div>
-        </Field>
+        </FieldGroup>
         <Field label="주소">
           <Input value={address} onChange={(e) => setAddress(e.target.value)} />
         </Field>

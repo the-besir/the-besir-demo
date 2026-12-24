@@ -51,6 +51,29 @@ export default function AppFrame() {
     return () => clearInterval(t);
   }, []);
 
+  // 라이트를 어둡게 바꾸면 휴대폰 틀(상태 표시줄 · 홈 막대)도 같이 어둡게
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || kind !== 'lite') return;
+    let mo: MutationObserver | undefined;
+    const watch = () => {
+      mo?.disconnect();
+      const root = el.contentDocument?.documentElement;
+      if (!root) return;
+      const read = () => setDark(root.dataset.theme === 'dark');
+      read();
+      mo = new MutationObserver(read);
+      mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    };
+    watch();
+    el.addEventListener('load', watch);
+    return () => {
+      mo?.disconnect();
+      el.removeEventListener('load', watch);
+    };
+  }, [kind]);
+
   if (!entry) notFound();
   const pick = (k: DeviceKey) => {
     setDev(k);
@@ -80,7 +103,7 @@ export default function AppFrame() {
             className={`phone dev-${dev}`}
             style={{ width: outerW, height: outerH, borderRadius: d.radius + BEZEL, padding: BEZEL, transform: `scale(${scale})` }}
           >
-            <div className="phone-screen" style={{ borderRadius: d.radius }}>
+            <div className={`phone-screen ${dark ? 'dark' : ''}`} style={{ borderRadius: d.radius }}>
               <div className="phone-status" style={{ height: statusH }}>
                 <span className="ps-time">{clock}</span>
                 {d.island && <span className="ps-island" />}

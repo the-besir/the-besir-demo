@@ -12,8 +12,8 @@
   },
   "dependencies": {
     "@lite/shared": "workspace:*",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.94.0"
+    "@tabler/icons-react": "3.61.0",
+    "clsx": "^2.1.1"
   },
   "peerDependencies": {
     "react": "^19",
@@ -22,9 +22,9 @@
   "devDependencies": {
     "@lite/config": "workspace:*",
     "@types/react": "^19",
-    "react": "19.2.4",
-    "typescript": "^5.7.3",
     "@types/react-dom": "^19",
-    "react-dom": "19.2.4"
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "typescript": "^5.7.3"
   }
 }
