@@ -3,6 +3,7 @@ packages:
   - admin
   - portal
   - lite
+  - lk
   - packages/*
 
 onlyBuiltDependencies:

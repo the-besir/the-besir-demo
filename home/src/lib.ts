@@ -1,8 +1,8 @@
-/** 안내 화면에서 고르는 화면 (프랜차이즈 ERP 셋 + 더비서 라이트 둘) */
+/** 안내 화면에서 고르는 화면 (프랜차이즈 ERP 셋 + 더비서 라이트 둘 + 엘케이빌더 둘) */
 export interface Entry {
-  key: 'web' | 'hq' | 'owner' | 'lite-web' | 'lite';
-  /** erp: 안성깍두기 프랜차이즈 버전, lite: 개인 매장 사장님용 더비서 라이트 */
-  product: 'erp' | 'lite';
+  key: 'web' | 'hq' | 'owner' | 'lite-web' | 'lite' | 'lk-web' | 'lk';
+  /** erp: 안성깍두기 프랜차이즈 버전, lite: 개인 매장 사장님용 더비서 라이트, lk: 인테리어 회사 엘케이빌더 버전 */
+  product: 'erp' | 'lite' | 'lk';
   /** PC 화면이면 true (아니면 휴대폰 프레임) */
   pc: boolean;
   title: string;
@@ -70,6 +70,28 @@ export const ENTRIES: Entry[] = [
     href: '/app/lite',
     src: '/lite',
     points: ['아래 탭 메뉴', '먼저 답할 리뷰', '사진 한 장으로 게시글', '말투 · 알림 설정'],
+  },
+  {
+    key: 'lk-web',
+    product: 'lk',
+    pc: true,
+    title: '엘케이빌더 웹',
+    who: '인테리어 회사 직원 · PC',
+    desc: '상담부터 견적 · 공정 · 지출 · 정산까지, 인테리어 회사가 PC 브라우저로 쓰는 콘솔',
+    href: '/web/lk',
+    src: '/lk',
+    points: ['공정 달력 · 할 일', '견적 · 계약 · 정산', '지출 · 발주 관리', '고객 페이지 · 인쇄 문서'],
+  },
+  {
+    key: 'lk',
+    product: 'lk',
+    pc: false,
+    title: '엘케이빌더 앱',
+    who: '인테리어 회사 직원 · 휴대폰',
+    desc: '같은 엘케이빌더 콘솔을 휴대폰 앱 크기로. 현장에서 일정 · 채팅 · 현장일지를 바로',
+    href: '/app/lk',
+    src: '/lk',
+    points: ['아래 탭 메뉴', '오늘 현장 · 할 일', '현장 채팅', '현장일지 · 지출 등록'],
   },
 ];
 

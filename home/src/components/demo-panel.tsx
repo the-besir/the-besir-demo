@@ -10,6 +10,7 @@ const KEY = 'demo.panel';
 const BRANDS = [
   { product: 'erp', name: '안성깍두기' },
   { product: 'lite', name: '더비서 라이트' },
+  { product: 'lk', name: '엘케이빌더' },
 ] as const;
 
 /**
@@ -56,7 +57,7 @@ export function DemoPanel({
               <Chevron left />
             </button>
           </div>
-          <div className="nav-who">{entry.product === 'lite' ? '더비서 라이트' : '안성깍두기'} · {entry.who}</div>
+          <div className="nav-who">{BRANDS.find((b) => b.product === entry.product)!.name} · {entry.who}</div>
           <h1>{entry.title}</h1>
           <p>{entry.desc}</p>
 
@@ -78,7 +79,7 @@ export function DemoPanel({
             return (
               <div key={b.product} className={`fl-group ${b.product}`}>
                 <div className="fl-brand">
-                  {b.product === 'erp' ? <img src="/logo-w.png" alt="" /> : <span className="nav-lite-mark">LITE</span>}
+                  {b.product === 'lite' ? <span className="nav-lite-mark">LITE</span> : <img src={b.product === 'lk' ? '/logo-lk.png' : '/logo-w.png'} alt="" />}
                   {b.name}
                 </div>
                 <div className="frame-links">
