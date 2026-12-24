@@ -3,9 +3,8 @@
 /**
  * 앱 틀. 넓은 화면(lg ≥ 1024px): 왼쪽 사이드바 + 위 막대. 휴대폰 · 앱: 위 머리(매장 바꾸기 · 알림) + 아래 탭 5개 (분석은 사이드바 · 홈에서).
  */
-import { isPaidPlan, planOf, PLANS, type Store } from '@lite/shared';
-import { Avatar, Badge, Button, Sheet, cn } from '@lite/ui';
-import { BarChart3, Bell, Check, ChevronDown, ChevronRight, Home, LogOut, MessageCircle, MessageSquareText, Plus, Settings, Sparkles, Store as StoreIcon, SquarePen } from 'lucide-react';
+import { isPaidPlan, planOf, type Store } from '@lite/shared';
+import { type LiteIcon, Star, ImageIcon, Avatar, Badge, Count, ChevronLeft, Button, Sheet, cn, ChartIcon, Bell, Check, ChevronDown, ChevronRight, HomeIcon, LogOut, MessageCircle, Plus, Settings, Sparkles, StoreIcon } from '@lite/ui';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
@@ -14,14 +13,14 @@ import { useApp } from '@/lib/app-context';
 import { useQuery } from '@/lib/query';
 import { Logo } from './logo';
 
-type NavItem = { href: string; label: string; short?: string; icon: typeof Home; badge?: 'review' | 'comment'; desktopOnly?: boolean };
+type NavItem = { href: string; label: string; short?: string; icon: LiteIcon; badge?: 'review' | 'comment'; desktopOnly?: boolean };
 
 const NAV: NavItem[] = [
-  { href: '/', label: '홈', icon: Home },
-  { href: '/inbox', label: '리뷰함', short: '리뷰', icon: MessageSquareText, badge: 'review' },
+  { href: '/', label: '홈', icon: HomeIcon },
+  { href: '/inbox', label: '리뷰함', short: '리뷰', icon: Star, badge: 'review' },
   { href: '/comments', label: '댓글함', short: '댓글', icon: MessageCircle, badge: 'comment' },
-  { href: '/posts', label: '게시물', icon: SquarePen },
-  { href: '/insights', label: '분석', icon: BarChart3, desktopOnly: true },
+  { href: '/posts', label: '게시물', icon: ImageIcon },
+  { href: '/insights', label: '분석', icon: ChartIcon, desktopOnly: true },
   { href: '/settings', label: '설정', icon: Settings },
 ];
 
@@ -52,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh lg:pl-[248px]">
       <Sidebar onStore={() => setStoreSheet(true)} />
       <MobileHeader onStore={() => setStoreSheet(true)} />
-      <main className="mx-auto w-full max-w-[1200px] px-4 pt-2 pb-[calc(96px+var(--lite-safe-bottom,env(safe-area-inset-bottom)))] lg:px-8 lg:pt-8 lg:pb-12">{children}</main>
+      <main className="mx-auto w-full max-w-[1200px] px-4 pt-2 pb-[calc(112px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] lg:px-8 lg:pt-10 lg:pb-20">{children}</main>
       <TabBar />
       <StoreSheet open={storeSheet} onClose={() => setStoreSheet(false)} />
     </div>
@@ -68,46 +67,40 @@ function Sidebar({ onStore }: { onStore: () => void }) {
   const { store, me } = useApp();
   const router = useRouter();
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-line bg-card lg:flex">
-      <div className="flex h-16 items-center px-5">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col overflow-y-auto bg-canvas px-3 lg:flex">
+      <div className="flex h-16 shrink-0 items-center px-3">
         <Logo />
       </div>
-      <div className="px-3">
-        <StoreButton store={store} onClick={onStore} className="w-full" />
-      </div>
-      {(!me?.setup || me.setup.done) && (
-        <div className="px-3 pt-4">
-          <Button block onClick={() => router.push('/posts/new')}>
-            <Sparkles className="size-4" /> AI 게시글 만들기
-          </Button>
-        </div>
-      )}
-      <nav className="mt-3 flex flex-col gap-0.5 px-3">
+      <StoreButton store={store} onClick={onStore} />
+      <nav className="mt-4 flex flex-col gap-1">
         {nav.map((n) => {
           const on = active(n.href);
           return (
             <Link
               key={n.href}
               href={n.href}
-              className={cn(
-                'flex h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-semibold transition',
-                on ? 'bg-brand-soft text-brand-ink' : 'text-ink-2 hover:bg-muted hover:text-ink',
-              )}
+              aria-current={on ? 'page' : undefined}
+              className={cn('flex h-10 items-center gap-3 rounded-xl px-3 text-base transition-colors', on ? 'bg-muted font-semibold text-ink' : 'font-medium text-ink hover:bg-block')}
             >
-              <n.icon className="size-[19px]" strokeWidth={on ? 2.4 : 2} />
+              <n.icon className="size-5" />
               <span className="flex-1">{n.label}</span>
-              {n.badge && todo[n.badge] > 0 && <span className="min-w-5 rounded-full bg-bad px-1.5 text-center text-[11px] leading-5 font-bold text-white">{todo[n.badge]}</span>}
+              {n.badge && <Count soft n={todo[n.badge]} />}
             </Link>
           );
         })}
       </nav>
-      <div className="mt-auto p-3">
+      {(!me?.setup || me.setup.done) && (
+        <Button variant="secondary" block className="mt-4 shrink-0" onClick={() => router.push('/posts/new')}>
+          <Sparkles className="size-5" /> AI 게시글 만들기
+        </Button>
+      )}
+      <div className="mt-auto pt-6 pb-3">
         <PlanCard />
-        <div className="mt-3 flex items-center gap-2.5 rounded-xl px-2 py-2">
-          <Avatar name={me?.name ?? null} size={32} />
+        <div className="mt-2 flex items-center gap-3 py-2 pl-3">
+          <Avatar name={me?.name ?? null} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold">{me?.name ?? ' '}</p>
-            <p className="truncate text-[11px] text-ink-3">{me?.email ?? ''}</p>
+            <p className="truncate text-label font-medium">{me?.name ?? ' '}</p>
+            <p className="truncate text-xs text-ink-2">{me?.email ?? ''}</p>
           </div>
           <LogoutButton />
         </div>
@@ -119,14 +112,14 @@ function Sidebar({ onStore }: { onStore: () => void }) {
 function LogoutButton() {
   return (
     <button
-      className="flex size-8 items-center justify-center rounded-lg text-ink-3 hover:bg-muted hover:text-ink"
+      className="flex size-10 shrink-0 items-center justify-center rounded-xl text-ink-2 hover:bg-muted hover:text-ink"
       aria-label="로그아웃"
       onClick={async () => {
         await api.logout();
         location.href = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/login`;
       }}
     >
-      <LogOut className="size-4" />
+      <LogOut className="size-5" />
     </button>
   );
 }
@@ -137,14 +130,14 @@ export function PlanCard({ className }: { className?: string }) {
   if (!sub) return null;
   const plan = planOf(sub.plan);
   return (
-    <Link href="/settings/plan" className={cn('block rounded-2xl bg-muted p-3.5 transition hover:bg-hover', className)}>
-      <div className="flex items-center justify-between">
-        <span className="text-[13px] font-bold">{plan.name}</span>
+    <Link href="/settings/plan" className={cn('block rounded-2xl bg-block p-4 transition-colors hover:bg-muted', className)}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate text-sm font-semibold">{plan.name}</span>
         {sub.status === 'past_due' ? <Badge tone="bad">결제 실패</Badge> : sub.plan !== 'free' ? <Badge tone="ok">이용 중</Badge> : null}
       </div>
-      <p className="mt-1 text-xs text-ink-3">{plan.tagline}</p>
-      <p className="mt-2 flex items-center gap-0.5 text-[12px] font-bold text-brand-ink">
-        {sub.plan === 'free' ? '결제하고 시작하기' : '요금제 보기'} <ChevronRight className="size-3.5" />
+      <p className="mt-1 text-xs text-ink-2">{plan.tagline}</p>
+      <p className="mt-3 flex items-center gap-1 text-label font-medium text-ink">
+        {sub.plan === 'free' ? '결제하고 시작하기' : '요금제 보기'} <ChevronRight className="size-4" />
       </p>
     </Link>
   );
@@ -155,12 +148,12 @@ export function PlanCard({ className }: { className?: string }) {
 function MobileHeader({ onStore }: { onStore: () => void }) {
   const { store } = useApp();
   return (
-    <header className="pt-safe sticky top-0 z-30 bg-canvas/85 backdrop-blur-xl lg:hidden">
-      <div className="flex h-14 items-center gap-2 px-3">
+    <header className="pt-safe sticky top-0 z-30 bg-canvas lg:hidden">
+      <div className="flex h-14 items-center gap-2 px-4">
         <StoreButton store={store} onClick={onStore} compact />
         <div className="flex-1" />
-        <Link href="/settings/notifications" className="flex size-10 items-center justify-center rounded-full text-ink-2 active:bg-muted" aria-label="알림">
-          <Bell className="size-[22px]" />
+        <Link href="/settings/notifications" className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-full text-ink active:bg-muted" aria-label="알림">
+          <Bell className="size-5" />
         </Link>
       </div>
     </header>
@@ -171,43 +164,52 @@ function TabBar() {
   const active = useActive();
   const nav = useNav();
   const todo = useTodo();
+  // 바닥에서 12 띄운 흰 막대. 고른 칸은 회색 면이 아이콘과 이름을 함께 감싼다
   return (
-    <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/92 backdrop-blur-xl lg:hidden">
-      <div className="mx-auto flex h-[62px] max-w-lg">
-        {nav.filter((n) => !n.desktopOnly).map((n) => {
-          const on = active(n.href);
-          const count = n.badge ? todo[n.badge] : 0;
-          return (
-            <Link key={n.href} href={n.href} className="relative flex flex-1 flex-col items-center justify-center gap-1 active:scale-95">
-              <n.icon className={cn('size-6 transition', on ? 'text-ink' : 'text-ink-3')} strokeWidth={on ? 2.3 : 1.8} />
-              <span className={cn('text-[11px] font-semibold', on ? 'text-ink' : 'text-ink-3')}>{n.short ?? n.label}</span>
-              {count > 0 && (
-                <span className="absolute top-1.5 left-1/2 ml-1.5 min-w-[18px] rounded-full bg-bad px-1 text-center text-[10px] leading-[18px] font-bold text-white">{count > 99 ? '99+' : count}</span>
-              )}
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
+    <>
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(76px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] bg-canvas lg:hidden" />
+      <nav className="fixed inset-x-3 bottom-[calc(12px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] z-40 mx-auto flex h-16 max-w-lg rounded-3xl bg-card p-1 shadow-pop ring-1 ring-line lg:hidden">
+        {nav
+          .filter((n) => !n.desktopOnly)
+          .map((n) => {
+            const on = active(n.href);
+            return (
+              <Link
+                key={n.href}
+                href={n.href}
+                aria-current={on ? 'page' : undefined}
+                className={cn('flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] text-xs transition-colors', on ? 'bg-muted font-semibold text-ink' : 'font-medium text-ink-2')}
+              >
+                <span className="relative flex h-6 items-center">
+                  <n.icon className="size-5" />
+                  {n.badge && <Count n={todo[n.badge]} className="absolute -top-1 left-[14px] ring-2 ring-card" />}
+                </span>
+                {n.short ?? n.label}
+              </Link>
+            );
+          })}
+      </nav>
+    </>
   );
 }
 
 /* ───────── 매장 ───────── */
 
-function StoreButton({ store, onClick, compact, className }: { store: Store | undefined; onClick: () => void; compact?: boolean; className?: string }) {
+function StoreButton({ store, onClick, compact }: { store: Store | undefined; onClick: () => void; compact?: boolean }) {
+  if (compact)
+    return (
+      <button onClick={onClick} className="-ml-2 flex h-11 min-w-0 items-center gap-1 rounded-xl px-2 active:bg-muted" aria-label="매장 바꾸기">
+        <span className="truncate text-lg font-semibold">{store?.name ?? '매장'}</span>
+        <ChevronDown className="size-5 shrink-0 text-ink-2" />
+      </button>
+    );
   return (
-    <button
-      onClick={onClick}
-      className={cn('flex min-w-0 items-center gap-2.5 rounded-xl text-left transition', compact ? 'h-10 px-2 active:bg-muted' : 'border border-line px-3 py-2.5 hover:bg-muted', className)}
-    >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-        <StoreIcon className="size-4" />
-      </span>
+    <button onClick={onClick} className="flex shrink-0 items-center gap-2 rounded-xl bg-block px-3 py-3 text-left transition-colors hover:bg-muted" aria-label="매장 바꾸기">
       <span className="min-w-0 flex-1">
-        <span className={cn('block truncate font-bold', compact ? 'text-[17px]' : 'text-[14px]')}>{store?.name ?? '매장'}</span>
-        {!compact && <span className="block truncate text-[11px] text-ink-3">{store?.address ?? ''}</span>}
+        <span className="block truncate text-base font-semibold">{store?.name ?? '매장'}</span>
+        <span className="block truncate text-xs text-ink-2">{store?.address ?? ''}</span>
       </span>
-      <ChevronDown className="size-4 shrink-0 text-ink-3" />
+      <ChevronDown className="size-5 shrink-0 text-ink-2" />
     </button>
   );
 }
@@ -217,7 +219,7 @@ function StoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   return (
     <Sheet open={open} onClose={onClose} title="매장 선택" size="sm">
-      <div className="flex flex-col gap-1">
+      <div className="-mx-2 flex flex-col">
         {stores.map((s) => (
           <button
             key={s.id}
@@ -225,16 +227,14 @@ function StoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               setStoreId(s.id);
               onClose();
             }}
-            className="flex items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-muted"
+            className="flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-muted"
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-muted">
-              <StoreIcon className="size-5 text-ink-2" />
-            </span>
+            <StoreIcon className="size-5 shrink-0 text-ink-2" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold">{s.name}</span>
-              <span className="block truncate text-xs text-ink-3">{s.address}</span>
+              <span className="block truncate text-base font-medium">{s.name}</span>
+              <span className="block truncate text-label text-ink-2">{s.address}</span>
             </span>
-            {s.id === storeId && <Check className="size-5 text-brand" />}
+            {s.id === storeId && <Check className="size-5 shrink-0 text-brand-mark" />}
           </button>
         ))}
         <button
@@ -242,12 +242,10 @@ function StoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
             onClose();
             router.push('/onboarding?add=1');
           }}
-          className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-left text-brand-ink hover:bg-brand-soft"
+          className="flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 text-left text-base font-medium hover:bg-muted"
         >
-          <span className="flex size-10 items-center justify-center rounded-xl border-2 border-dashed border-brand/40">
-            <Plus className="size-5" />
-          </span>
-          <span className="text-[15px] font-semibold">매장 추가</span>
+          <Plus className="size-5 shrink-0 text-ink-2" />
+          매장 추가
         </button>
       </div>
     </Sheet>
@@ -259,17 +257,20 @@ function StoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
 export function PageHeader({ title, sub, action, back }: { title: ReactNode; sub?: ReactNode; action?: ReactNode; back?: string }) {
   const router = useRouter();
   return (
-    <div className="mb-5 flex items-end justify-between gap-3 pt-2 lg:mb-7 lg:pt-0">
-      <div className="min-w-0">
-        {back && (
-          <button onClick={() => router.push(back)} className="mb-1 text-[13px] font-semibold text-ink-3 hover:text-ink">
-            ← 뒤로
-          </button>
-        )}
-        <h1 className="text-[26px] leading-tight font-extrabold tracking-tight lg:text-[28px]">{title}</h1>
-        {sub && <p className="mt-1 text-sm text-ink-3">{sub}</p>}
+    <div className="mb-5 pt-2 lg:mb-8 lg:pt-0">
+      {back && (
+        <button onClick={() => router.push(back)} className="-mt-2 -ml-2 flex h-11 items-center gap-1 rounded-lg pr-3 pl-1 text-label font-medium text-ink-2 hover:text-ink lg:mt-0 lg:mb-1 lg:h-7">
+          <ChevronLeft className="size-5" /> 뒤로
+        </button>
+      )}
+      {/* 제목은 줄바꿈하지 않고, 자리가 모자라면 버튼이 아래로 내려간다 */}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div className="max-w-full">
+          <h1 className="text-2xl font-semibold lg:text-3xl">{title}</h1>
+          {sub && <p className="mt-1 text-sm text-ink-2">{sub}</p>}
+        </div>
+        {action}
       </div>
-      {action}
     </div>
   );
 }

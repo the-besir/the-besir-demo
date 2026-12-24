@@ -5,8 +5,7 @@
  * 실제로 올릴 때도 같은 그리기(renderTemplate)를 쓴다.
  */
 import { TEMPLATE_RATIOS, type PostTemplate } from '@lite/shared';
-import { loadImage, renderTemplate } from '@lite/ui';
-import { ImagePlus } from 'lucide-react';
+import { loadImage, renderTemplate, ImagePlus } from '@lite/ui';
 import { useEffect, useRef, useState } from 'react';
 
 export interface LocalMedia {
@@ -71,7 +70,7 @@ export function TemplatePreview({
     <div className={className} style={{ aspectRatio: `${ratio.w} / ${ratio.h}` }}>
       <div className="relative size-full overflow-hidden bg-muted">
         {!media ? (
-          <div className="flex size-full items-center justify-center text-ink-3">
+          <div className="flex size-full items-center justify-center text-ink-2">
             <ImagePlus className="size-10" />
           </div>
         ) : media.kind === 'video' ? (

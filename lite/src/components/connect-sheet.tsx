@@ -5,8 +5,7 @@
  * 인스타 · 스레드는 이 시트가 아니라 OAuth 로 간다.
  */
 import { CHANNELS, type ChannelKey, type Connection } from '@lite/shared';
-import { Button, ChannelIcon, Field, Input, Sheet, cn, useToast } from '@lite/ui';
-import { CheckCircle2, Laptop, Lock, ShieldCheck, Smartphone } from 'lucide-react';
+import { Button, ChannelIcon, Field, Input, Sheet, cn, useToast, Check, Loader, Lock, ShieldCheck, Smartphone } from '@lite/ui';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { invalidate } from '@/lib/query';
@@ -118,15 +117,15 @@ export function ConnectSheet({
       open={open}
       onClose={onClose}
       title={
-        <span className="flex items-center gap-2.5">
-          <ChannelIcon channel={channel} size={26} />
+        <span className="flex items-center gap-3">
+          <ChannelIcon channel={channel} size={28} />
           {meta.label} 연결
         </span>
       }
     >
       {step === 'form' && (
-        <div className="flex flex-col gap-4 pt-1">
-          <p className="text-sm leading-relaxed text-ink-2">
+        <div className="flex flex-col gap-5 pt-1">
+          <p className="text-base text-ink-2">
             {channel === 'naver' ? '스마트플레이스에 쓰는 네이버 아이디로 로그인해 주세요.' : `${meta.label} 사장님 사이트 아이디로 로그인해 주세요.`} 리뷰를 가져오고, 사장님이 누른 답글만 대신 올려요.
           </p>
           <Field label="아이디">
@@ -135,10 +134,10 @@ export function ConnectSheet({
           <Field label="비밀번호">
             <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" onKeyDown={(e) => e.key === 'Enter' && username && password && start()} />
           </Field>
-          <div className="flex gap-3 rounded-xl bg-muted p-3.5 text-[13px] leading-relaxed text-ink-2">
-            <Lock className="mt-0.5 size-4 shrink-0 text-ink-3" />
-            <span>비밀번호는 암호화해서 보관하고, 로그인할 때만 씁니다. 연결을 끊으면 바로 지워요.</span>
-          </div>
+          <p className="flex gap-2 text-label text-ink-2">
+            <Lock className="size-5 shrink-0" />
+            비밀번호는 암호화해서 보관하고, 로그인할 때만 써요. 연결을 끊으면 바로 지워요.
+          </p>
           <Button size="lg" block onClick={start} loading={busy} disabled={!username || !password}>
             연결하기
           </Button>
@@ -149,11 +148,11 @@ export function ConnectSheet({
         <div className="flex flex-col items-center pt-2 pb-2 text-center">
           {done ? (
             <>
-              <div className="flex size-16 animate-pop-in items-center justify-center rounded-full bg-ok-soft text-ok">
-                <CheckCircle2 className="size-9" />
+              <div className="flex size-12 animate-pop-in items-center justify-center rounded-full bg-ok-soft text-ok">
+                <Check className="size-5" />
               </div>
-              <p className="mt-4 text-[18px] font-bold">연결됐어요!</p>
-              <p className="mt-1 text-sm text-ink-3">
+              <p className="mt-4 text-xl font-semibold">연결됐어요!</p>
+              <p className="mt-1 text-sm text-ink-2">
                 {channel === 'naver' ? '이 계정의 매장을 불러오고 리뷰를 가져오는 중이에요. 몇 분 뒤 리뷰함에서 확인하세요.' : '리뷰를 가져오는 중이에요. 몇 분 뒤 리뷰함에서 확인하세요.'}
               </p>
               <Button size="lg" block className="mt-6" onClick={onClose}>
@@ -162,17 +161,17 @@ export function ConnectSheet({
             </>
           ) : conn.status === 'challenge' && conn.challenge ? (
             <>
-              <div className="flex size-16 items-center justify-center rounded-full bg-warn-soft text-warn">
-                {conn.challenge.type === 'approve' ? <Smartphone className="size-8" /> : <ShieldCheck className="size-8" />}
+              <div className="flex size-12 items-center justify-center rounded-full bg-warn-soft text-warn">
+                {conn.challenge.type === 'approve' ? <Smartphone className="size-5" /> : <ShieldCheck className="size-5" />}
               </div>
-              <p className="mt-4 text-[18px] font-bold">{conn.challenge.type === 'approve' ? '휴대폰에서 승인해 주세요' : conn.challenge.type === 'code' ? '인증번호를 넣어 주세요' : '네이버 보안 확인이에요'}</p>
+              <p className="mt-4 text-xl font-semibold">{conn.challenge.type === 'approve' ? '휴대폰에서 승인해 주세요' : conn.challenge.type === 'code' ? '인증번호를 넣어 주세요' : '네이버 보안 확인이에요'}</p>
               {/* 네이버 문제(예: 영수증에서 가장 싼 물건은?)는 질문을 크게 보여 준다 */}
-              <p className={cn('mt-1.5 leading-relaxed', conn.challenge.type === 'captcha' ? 'text-[16px] font-semibold text-ink' : 'max-w-xs text-sm text-ink-2')}>{conn.challenge.message}</p>
+              <p className={cn('mt-2', conn.challenge.type === 'captcha' ? 'text-base font-semibold text-ink' : 'max-w-xs text-sm text-ink-2')}>{conn.challenge.message}</p>
               {conn.challenge.image && (
-                <button type="button" onClick={() => setZoom(true)} className="mt-4 block w-full overflow-hidden rounded-xl border border-line bg-white" aria-label="그림 크게 보기">
+                <button type="button" onClick={() => setZoom(true)} className="mt-4 block w-full overflow-hidden rounded-xl bg-white ring-1 ring-line" aria-label="그림 크게 보기">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={conn.challenge.image} alt="네이버 보안 확인 그림" className="mx-auto max-h-[46vh] w-full object-contain" />
-                  <span className="block border-t border-line py-1.5 text-xs text-ink-3">눌러서 크게 보기</span>
+                  <span className="block border-t border-line py-2 text-xs text-ink-2">눌러서 크게 보기</span>
                 </button>
               )}
               {zoom && conn.challenge.image && (
@@ -190,26 +189,26 @@ export function ConnectSheet({
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
                     placeholder={conn.challenge.type === 'code' ? '6자리' : '답'}
-                    className={cn('text-center text-lg font-bold', conn.challenge.type === 'code' && 'tracking-[0.3em]')}
+                    className={cn('text-center font-semibold', conn.challenge.type === 'code' && 'tracking-[0.3em]')}
                   />
                   <Button size="lg" onClick={sendAnswer} loading={busy} disabled={!answer}>
                     확인
                   </Button>
                 </div>
               ) : (
-                <p className="mt-5 flex items-center gap-2 text-[13px] text-ink-3">
+                <p className="mt-5 flex items-center gap-2 text-label text-ink-2">
                   <span className="size-2 animate-pulse rounded-full bg-warn" /> 승인을 기다리고 있어요
                 </p>
               )}
               <Countdown until={conn.challenge.expiresAt} />
-              <button type="button" onClick={relogin} disabled={busy} className="mt-3 text-[13px] font-semibold text-ink-2 underline underline-offset-4 disabled:opacity-50">
+              <button type="button" onClick={relogin} disabled={busy} className="mt-2 min-h-11 text-label font-medium text-ink-2 underline underline-offset-4 disabled:opacity-50">
                 {conn.challenge.type === 'approve' ? '승인 알림이 안 와요 · 재인증 요청하기' : '문제가 안 보이거나 모르겠어요 · 재인증 요청하기'}
               </button>
             </>
           ) : failed ? (
             <>
-              <p className="text-[18px] font-bold">연결하지 못했어요</p>
-              <p className="mt-1.5 text-sm text-ink-2">{conn.error ?? '아이디 · 비밀번호를 확인해 주세요.'}</p>
+              <p className="text-xl font-semibold">연결하지 못했어요</p>
+              <p className="mt-2 text-sm text-ink-2">{conn.error ?? '아이디 · 비밀번호를 확인해 주세요.'}</p>
               <Button size="lg" block className="mt-6" loading={busy} onClick={relogin}>
                 재인증 요청하기
               </Button>
@@ -219,12 +218,11 @@ export function ConnectSheet({
             </>
           ) : (
             <>
-              <div className="relative flex size-16 items-center justify-center rounded-full bg-brand-soft text-brand">
-                <Laptop className="size-8" />
-                <span className="absolute inset-0 animate-ping rounded-full bg-brand/15" />
+              <div className="flex size-12 items-center justify-center rounded-full bg-muted text-ink-2">
+                <Loader className="size-5 animate-spin" />
               </div>
-              <p className="mt-4 text-[18px] font-bold">로그인하고 있어요</p>
-              <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink-2">
+              <p className="mt-4 text-xl font-semibold">로그인하고 있어요</p>
+              <p className="mt-2 max-w-xs text-sm text-ink-2">
                 더비서 서버가 {meta.label}에 로그인하는 중이에요. 휴대폰 인증이 필요하면 바로 여기에 알려 드릴게요.
               </p>
             </>
@@ -243,7 +241,7 @@ function Countdown({ until }: { until: string }) {
   }, []);
   const s = Math.max(0, Math.round((+new Date(until) - Date.now()) / 1000));
   return (
-    <p className="mt-4 text-xs text-ink-3 tabular">
+    <p className="mt-4 text-xs text-ink-2 tabular">
       남은 시간 {Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}
     </p>
   );

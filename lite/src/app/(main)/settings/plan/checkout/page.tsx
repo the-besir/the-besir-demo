@@ -5,12 +5,10 @@
  * 결제수단이 없으면 브랜드페이 등록 창을 먼저 띄운다 (토스 심사 화면 5~8 단계).
  */
 import { PLAN_KEYS, PLANS, won, type PlanKey } from '@lite/shared';
-import { Button, Card, Segmented, cn, useToast } from '@lite/ui';
-import { Check, CreditCard } from 'lucide-react';
+import { CheckBox, Button, Card, Segmented, useToast, CreditCard } from '@lite/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { PlanArt } from '@/components/plan-art';
 import { PageHeader } from '@/components/shell';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
@@ -70,99 +68,106 @@ function Checkout() {
 
   if (bridge?.isApp)
     return (
-      <div className="mx-auto max-w-3xl">
+      <div className="max-w-3xl lg:mx-auto">
         <PageHeader title="주문서" back="/settings/plan" />
-        <Card className="p-5 text-center">
-          <p className="text-[15px] font-bold">앱에서는 요금제를 바꿀 수 없어요</p>
+        <Card className="text-center">
+          <p className="text-base font-semibold">앱에서는 요금제를 바꿀 수 없어요</p>
         </Card>
       </div>
     );
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="max-w-4xl lg:mx-auto">
       <PageHeader title="주문서" back="/settings/plan" />
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px] lg:items-start">
-        <div className="flex flex-col gap-4">
-          <Card className="p-5">
-            <h2 className="text-[15px] font-bold">주문 상품</h2>
-            <div className="mt-4 flex gap-4">
-              <PlanArt plan={plan} className="size-20 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-ink-3">더비서 라이트 구독</p>
-                <p className="text-[17px] font-bold">{cycle === 'yearly' ? '연간' : '월간'} 구독</p>
-                <p className="mt-0.5 text-[13px] text-ink-3">{p.tagline}</p>
-                <p className="mt-2 text-[15px] font-bold tabular">{won(price)}</p>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-5">
+        <div className="flex min-w-0 flex-col lg:gap-5">
+          <Card first>
+            <h2 className="text-lg font-semibold">주문 상품</h2>
+            <div className="mt-4 flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-base font-medium">더비서 라이트 {cycle === 'yearly' ? '연간' : '월간'} 구독</p>
+                <p className="mt-0.5 text-label text-ink-2">{p.tagline}</p>
               </div>
+              <p className="shrink-0 text-base font-semibold tabular">{won(price)}</p>
             </div>
-            <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-              <span className="text-[13px] font-semibold text-ink-2">결제 주기</span>
-              <Segmented size="sm" value={cycle} onChange={setCycle} options={[{ value: 'monthly', label: '월간' }, { value: 'yearly', label: '연간 2개월 무료' }]} />
-            </div>
-            <ul className="mt-4 flex flex-col gap-1.5 rounded-xl bg-muted px-4 py-3 text-[13px] text-ink-2">
-              <li>· 이용 기간: 결제한 날부터 {period} (같은 날 {cycle === 'yearly' ? '매년' : '매달'} 자동결제)</li>
-              <li>· 결제 즉시 유료 기능을 쓸 수 있어요. 실물 배송은 없어요.</li>
-              <li>· 언제든 해지할 수 있고, 해지해도 결제한 기간이 끝날 때까지 쓸 수 있어요.</li>
+            <Segmented
+              full
+              className="mt-5"
+              value={cycle}
+              onChange={setCycle}
+              options={[
+                { value: 'monthly', label: '월간' },
+                { value: 'yearly', label: '연간 · 2개월 할인' },
+              ]}
+            />
+            <ul className="mt-5 flex flex-col gap-2 border-t border-line pt-5 text-sm text-ink-2">
+              <li>
+                결제한 날부터 {period} 쓸 수 있고, 같은 날 {cycle === 'yearly' ? '매년' : '매달'} 자동으로 결제돼요.
+              </li>
+              <li>결제하면 바로 유료 기능을 쓸 수 있어요. 실물 배송은 없어요.</li>
+              <li>언제든 해지할 수 있고, 해지해도 결제한 기간이 끝날 때까지 쓸 수 있어요.</li>
             </ul>
           </Card>
 
-          <Card className="p-5">
-            <h2 className="text-[15px] font-bold">주문자 정보</h2>
-            <dl className="mt-3 grid grid-cols-[80px_1fr] gap-y-1.5 text-[14px]">
-              <dt className="text-ink-3">이름</dt>
+          <Card>
+            <h2 className="text-lg font-semibold">주문자 정보</h2>
+            <dl className="mt-4 grid grid-cols-[72px_minmax(0,1fr)] gap-y-2 text-sm">
+              <dt className="text-ink-2">이름</dt>
               <dd>{me?.name}</dd>
-              <dt className="text-ink-3">이메일</dt>
+              <dt className="text-ink-2">이메일</dt>
               <dd className="truncate">{me?.email ?? '-'}</dd>
             </dl>
           </Card>
-        </div>
 
-        <div className="flex flex-col gap-4">
-          <Card className="p-5">
-            <h2 className="text-[15px] font-bold">결제 금액</h2>
-            <dl className="mt-3 flex flex-col gap-2 text-[14px]">
-              <div className="flex justify-between">
-                <dt className="text-ink-3">상품 금액</dt>
-                <dd className="tabular">{won(list)}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-ink-3">할인</dt>
-                <dd className="tabular">{discount ? `−${won(discount)}` : '0원'}</dd>
-              </div>
-              <div className="mt-1 flex justify-between border-t border-line pt-3 text-[16px] font-extrabold">
-                <dt>총 결제 금액</dt>
-                <dd className="text-brand tabular">{won(price)}</dd>
-              </div>
-            </dl>
-            <p className="mt-1 text-right text-xs text-ink-3">VAT 포함</p>
-          </Card>
-
-          <Card className="p-5">
-            <h2 className="text-[15px] font-bold">결제수단</h2>
-            <label className="mt-3 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-brand bg-brand/5 px-4 py-3">
-              <input type="radio" name="method" checked readOnly className="size-4 accent-[var(--color-brand,#5b55e8)]" />
-              <span className="flex-1">
-                <span className="block text-[14px] font-bold">토스페이먼츠 브랜드페이</span>
-                <span className="block text-[12px] text-ink-3">{sub?.card ? `${sub.card.brand} •••• ${sub.card.last4}` : '카드 · 계좌를 한 번 등록하면 다음부터 자동결제'}</span>
+          <Card>
+            <h2 className="text-lg font-semibold">결제수단</h2>
+            <label className="mt-4 flex cursor-pointer items-center gap-3 rounded-2xl bg-card p-4 ring-2 ring-brand-mark ring-inset">
+              <CreditCard className="size-5 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-medium">토스페이먼츠 브랜드페이</span>
+                <span className="block text-label text-ink-2">{sub?.card ? `${sub.card.brand} •••• ${sub.card.last4}` : '카드 · 계좌를 한 번 등록하면 다음부터 자동으로 결제돼요'}</span>
               </span>
-              <CreditCard className="size-5 text-brand" />
+              <input type="radio" name="method" checked readOnly className="size-5 shrink-0 accent-[var(--c-brand)]" />
             </label>
           </Card>
-
-          <Card className="p-5">
-            <button type="button" onClick={() => setAgree((v) => !v)} className="flex w-full items-start gap-2.5 text-left">
-              <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border', agree ? 'border-brand bg-brand text-white' : 'border-line-strong')}>
-                {agree && <Check className="size-3.5" strokeWidth={3} />}
-              </span>
-              <span className="text-[14px] font-semibold">주문 내용과 구매 조건을 확인했으며, 결제 진행에 동의합니다. (필수)</span>
-            </button>
-            <p className="mt-2 pl-7 text-[12px] leading-relaxed text-ink-3">
-              <Link href="/terms" className="underline">이용약관</Link> · <Link href="/refund" className="underline">환불 정책</Link> · 정기결제(자동결제)에 동의하게 돼요.
-            </p>
-            <Button className="mt-4" block size="lg" disabled={!agree || !sub} loading={busy} onClick={pay}>
-              {won(price)} 결제하기
-            </Button>
-          </Card>
         </div>
+
+        <Card className="lg:sticky lg:top-6">
+          <h2 className="text-lg font-semibold">결제 금액</h2>
+          <dl className="mt-4 flex flex-col gap-2 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-ink-2">상품 금액</dt>
+              <dd className="tabular">{won(list)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-ink-2">할인</dt>
+              <dd className="tabular">{discount ? `−${won(discount)}` : '0원'}</dd>
+            </div>
+            <div className="mt-2 flex items-baseline justify-between border-t border-line pt-4 font-semibold">
+              <dt className="text-base">총 결제 금액</dt>
+              <dd className="text-xl tabular">{won(price)}</dd>
+            </div>
+          </dl>
+          <p className="mt-1 text-right text-xs text-ink-2">부가세 포함</p>
+
+          <button type="button" role="checkbox" aria-checked={agree} onClick={() => setAgree((v) => !v)} className="mt-6 flex w-full items-start gap-3 text-left">
+            <CheckBox on={agree} className="mt-0.5" />
+            <span className="min-w-0 flex-1 text-sm font-medium">주문 내용과 구매 조건을 확인했으며, 결제 진행에 동의합니다. (필수)</span>
+          </button>
+          <p className="mt-2 pl-8 text-xs text-ink-2">
+            <Link href="/terms" className="underline underline-offset-2">
+              이용약관
+            </Link>{' '}
+            ·{' '}
+            <Link href="/refund" className="underline underline-offset-2">
+              환불 정책
+            </Link>{' '}
+            · 정기결제(자동결제)에 동의하게 돼요.
+          </p>
+          <Button className="mt-5" block size="lg" disabled={!agree || !sub} loading={busy} onClick={pay}>
+            {won(price)} 결제하기
+          </Button>
+        </Card>
       </div>
     </div>
   );

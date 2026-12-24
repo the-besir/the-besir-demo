@@ -214,8 +214,8 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 .fl-brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--tx); margin: 0 0 8px 2px; }
 .fl-brand img { height: 16px; width: auto; display: block; filter: invert(1) hue-rotate(180deg) saturate(1.4); }
 .fl-brand .nav-lite-mark { height: 18px; padding: 0 6px; font-size: 10px; border-radius: 5px; }
-.fl-group.lite .frame-links a:hover { border-color: rgba(79, 70, 229, 0.45); color: #4f46e5; }
-.fl-group.lite .frame-links a:hover .fl-ic { background: #eef2ff; color: #4f46e5; }
+.fl-group.lite .frame-links a:hover { border-color: rgba(104, 56, 253, 0.45); color: #6838fd; }
+.fl-group.lite .frame-links a:hover .fl-ic { background: #f1edff; color: #6838fd; }
 
 .frame-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 24px 20px; }
 .phone-fit { position: relative; flex: none; }
@@ -257,11 +257,11 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 
 /* 더비서 라이트 영역 */
 .nav-lite { margin-top: 44px; }
-.nav-lite-mark { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: #4f46e5; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+.nav-lite-mark { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: #6838fd; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
 .nav-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 900px) { .nav-grid.two { grid-template-columns: 1fr; } }
 /* 라이트 카드는 라이트 색(보라) */
-.nav-card.k-lite, .nav-card.k-lite-web { --kk: #5b4cf0; --acc: #5b4cf0; }
+.nav-card.k-lite, .nav-card.k-lite-web, .nav-card.k-lite-intro { --kk: #6838fd; --acc: #6838fd; }
 .nav-card.k-lite .aw-kpi .hot, .nav-card.k-lite-web .aw-kpi .hot, .nav-card.k-lite .ap-big { background: linear-gradient(135deg, #a5a0ff, var(--kk)); }
 .nav-card.k-lite-web .aw-chart em { background: #c9c5ff; }
 .nav-card.k-lite-web .aw-chart em:last-child { background: var(--kk); }
@@ -275,3 +275,24 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 .nav-card.k-lk-web .aw-chart em:last-child { background: var(--kk); }
 .fl-group.lk .frame-links a:hover { border-color: rgba(43, 90, 60, 0.45); color: #2b5a3c; }
 .fl-group.lk .frame-links a:hover .fl-ic { background: #edf5f0; color: #2b5a3c; }
+
+/* 라이트 랜딩페이지 그림 */
+.al-body { height: calc(100% - 20px); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; background: #f9fafe; }
+.al-head { display: flex; align-items: center; gap: 6px; height: 18px; padding: 0 5px 0 8px; border-radius: 6px; background: #fff; box-shadow: 0 2px 8px rgba(18, 22, 28, 0.08); }
+.al-head b { width: 28px; height: 5px; border-radius: 3px; background: #22262d; margin-right: auto; }
+.al-head s { width: 14px; height: 4px; border-radius: 2px; background: #d5d9e0; }
+.al-head em { width: 22px; height: 10px; border-radius: 4px; background: var(--kk); margin-left: 8px; }
+.al-shot { flex: 1; min-height: 0; margin: 0 18px; padding: 8px; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 6px; border-radius: 8px 8px 0 0; background: linear-gradient(#fff 40%, rgba(255, 255, 255, 0)); }
+.al-shot span { border-radius: 5px; background: linear-gradient(#e9ecf2, rgba(233, 236, 242, 0)); }
+.al-shot span:nth-child(2) { background: linear-gradient(#cdbfff, rgba(205, 191, 255, 0)); }
+.al-title { position: relative; display: grid; gap: 5px; }
+.al-title b { width: 46%; height: 9px; border-radius: 4px; background: #22262d; }
+.al-title s { width: 38%; height: 9px; border-radius: 4px; background: #b6bcc7; }
+.al-title em { position: absolute; right: 0; bottom: 0; width: 38px; height: 15px; border-radius: 5px; background: var(--kk); }
+
+/* 라이트는 바탕이 흰색이라 휴대폰 틀도 흰색 */
+.demo-shell.k-lite :is(.phone-screen, .phone-status, .phone-homebar, iframe) { background: #fff; }
+/* 어두운 화면일 때 휴대폰 틀 */
+.demo-shell.k-lite .phone-screen.dark, .demo-shell.k-lite .phone-screen.dark :is(.phone-status, .phone-homebar, iframe) { background: #0a0d12; color: #fff; }
+.phone-screen.dark .ps-home { background: #fff; }
+.phone-screen.dark .ps-icons { color: #fff; }

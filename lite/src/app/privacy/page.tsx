@@ -66,7 +66,7 @@ export default function PrivacyPage() {
       <Article n={4} title="개인정보의 제3자 제공">
         <p>
           회사는 회원의 개인정보를 제1조의 목적 안에서만 처리하며, 회원의 동의나 법률의 특별한 규정이 있는 경우에만 제3자에게 제공합니다. 외부 계정 연결에 따른 제공은{' '}
-          <Link href="/third-party" className="font-semibold text-brand underline">
+          <Link href="/third-party" className="font-semibold text-brand-mark underline">
             개인정보 제3자 제공 동의
           </Link>
           에 적습니다.

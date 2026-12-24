@@ -42,7 +42,7 @@ export default function RefundPage() {
             ['연간 요금제', '결제 금액에서 이미 쓴 달 수 × 월간 정가를 뺀 금액을 환불합니다. 쓴 날이 한 달이 안 되면 한 달로 셉니다. 뺀 금액이 0원 이하면 환불액은 없습니다.'],
           ]}
         />
-        <p className="rounded-xl bg-muted px-4 py-3 text-[14px]">
+        <p className="rounded-xl bg-muted px-4 py-3 text-sm">
           예시: 연간 {won(ex.yearly)}을 결제하고 {used}개월 쓴 뒤 환불하면 {won(ex.yearly)} − ({won(ex.monthly)} × {used}개월) = <b>{won(refund)}</b>을 환불합니다.
         </p>
       </Article>

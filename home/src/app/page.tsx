@@ -3,7 +3,7 @@ import { ENTRIES, type Entry } from '../lib';
 
 /**
  * 더비서 데모 안내 화면. 사이트 전체는 더비서 브랜드이고,
- * 들어가는 화면은 고객 브랜드 안성깍두기 셋, 더비서 라이트 둘, 고객 브랜드 엘케이빌더 둘이다.
+ * 들어가는 화면은 고객 브랜드 안성깍두기 셋, 더비서 라이트 셋, 고객 브랜드 엘케이빌더 둘이다.
  */
 export default function Home() {
   return (
@@ -41,7 +41,7 @@ export default function Home() {
         </span>
       </div>
 
-      <section className="nav-grid two">
+      <section className="nav-grid">
         {ENTRIES.filter((e) => e.product === 'lite').map((e) => (
           <Card key={e.key} e={e} />
         ))}
@@ -70,7 +70,7 @@ export default function Home() {
 function Card({ e }: { e: Entry }) {
   return (
     <Link href={e.href} className={`nav-card k-${e.key}`}>
-      <div className="nav-art">{e.pc ? <WebArt /> : <PhoneArt owner={e.key === 'owner'} />}</div>
+      <div className="nav-art">{e.key === 'lite-intro' ? <LandingArt /> : e.pc ? <WebArt /> : <PhoneArt owner={e.key === 'owner'} />}</div>
       <div className="nav-body">
         <div className="nav-who">{e.who}</div>
         <h2>{e.title}</h2>
@@ -117,6 +117,38 @@ function WebArt() {
               <em key={i} style={{ height: `${h}%` }} />
             ))}
           </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 랜딩페이지 그림 (떠 있는 헤더 + 제품 화면 + 큰 제목) */
+function LandingArt() {
+  return (
+    <div className="art-web art-landing">
+      <div className="aw-bar">
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="al-body">
+        <div className="al-head">
+          <b />
+          <s />
+          <s />
+          <s />
+          <em />
+        </div>
+        <div className="al-shot">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="al-title">
+          <b />
+          <s />
+          <em />
         </div>
       </div>
     </div>

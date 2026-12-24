@@ -1,0 +1,150 @@
+/*
+ * 소개 페이지에만 쓰는 모양. 큰 글자 단계 · 문장 속 칩 · 등장은 더비서 랜딩(the-besir-landing)과 같은 값이고,
+ * 색은 라이트 디자인 시스템의 역할(--c-*)만 쓴다.
+ */
+.in-d1 {
+  font-size: 44px;
+  line-height: 52px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.in-d2 {
+  font-size: 32px;
+  line-height: 44px;
+  letter-spacing: -0.018em;
+  font-weight: 600;
+  --i-f: 24px; --i-h: 36px; --i-px: 8px; --i-r: 8px; --i-g: 6px; --i-i: 20px; --i-m: 4px; --i-v: -2px;
+}
+.in-h1 {
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.in-lead {
+  font-size: 20px;
+  line-height: 32px;
+  letter-spacing: -0.008em;
+  font-weight: 500;
+  --i-f: 16px; --i-h: 24px; --i-px: 8px; --i-r: 6px; --i-g: 4px; --i-i: 14px; --i-m: 2px; --i-v: -2px;
+}
+@media (min-width: 40rem) {
+  .in-d1 { font-size: 72px; line-height: 84px; }
+  .in-d2 { font-size: 44px; line-height: 56px; --i-f: 32px; --i-h: 44px; --i-px: 12px; --i-r: 12px; --i-g: 8px; --i-i: 28px; --i-v: -4px; }
+  .in-h1 { font-size: 44px; line-height: 56px; }
+  .in-lead { font-size: 24px; line-height: 40px; --i-f: 20px; --i-h: 32px; --i-r: 8px; --i-g: 6px; --i-i: 18px; --i-m: 4px; }
+}
+@media (min-width: 64rem) {
+  .in-d1 { font-size: 96px; line-height: 108px; }
+  .in-d2 { font-size: 60px; line-height: 76px; --i-f: 44px; --i-h: 60px; --i-px: 16px; --i-r: 16px; --i-g: 12px; --i-i: 36px; --i-m: 8px; --i-v: -5px; }
+  .in-h1 { font-size: 56px; line-height: 68px; }
+  .in-lead { font-size: 32px; line-height: 52px; --i-f: 26px; --i-h: 40px; --i-px: 12px; --i-r: 12px; --i-g: 8px; --i-i: 24px; --i-v: -3px; }
+}
+@media (min-width: 80rem) {
+  .in-d1 { font-size: 120px; line-height: 132px; }
+}
+
+/* 문장 속 칩: 글자 크기를 따라 커지고 줄 높이를 밀지 않는다 */
+.in-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--i-g);
+  height: var(--i-h);
+  margin: 0 var(--i-m);
+  padding: 0 var(--i-px);
+  border-radius: var(--i-r);
+  font-size: var(--i-f);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  vertical-align: middle;
+  position: relative;
+  top: var(--i-v);
+}
+.in-chip.at-start { margin-left: 0; }
+.in-chip svg { width: var(--i-i); height: var(--i-i); }
+
+.in-rv {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.in-rv[data-in] { opacity: 1; transform: none; }
+
+/* 첫 화면: 제품 화면 아래쪽이 바탕색으로 묻힌다 */
+.in-fade {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--c-block) 24%, transparent) 25%,
+    color-mix(in srgb, var(--c-block) 92%, transparent) 36%,
+    var(--c-block) 42%
+  );
+}
+
+.in-window {
+  border-radius: 28px;
+  background: var(--c-card);
+  box-shadow: 0 2px 6px rgb(16 24 40 / 0.05), 0 32px 64px -28px rgb(16 24 40 / 0.24);
+}
+html[data-theme='dark'] .in-window { box-shadow: 0 0 0 1px var(--c-line); }
+html[data-theme='dark'] .in-phone { box-shadow: 0 0 0 2px var(--c-line-strong); }
+
+/* 헤더의 본사용 더비서 단추. 더비서 랜딩의 라이트 단추와 같은 모양 */
+.in-switch { background: color-mix(in srgb, var(--c-ink) 8%, transparent); transition: background-color 150ms; }
+.in-switch:hover { background: color-mix(in srgb, var(--c-ink) 14%, transparent); }
+
+/* 기능 칩: 더비서 랜딩과 같은 모양(옅은 면, 모서리 8). 회색 면 위에서는 한 단계 진하게 */
+.in-tag {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--c-muted);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--c-ink);
+}
+.bg-block .in-tag { background: var(--c-hover); }
+
+/* 첫 화면에 떠 있는 카드 */
+.in-float {
+  box-shadow: 0 0 0 1px rgb(18 22 28 / 0.04), 0 24px 48px -16px rgb(18 22 28 / 0.24);
+  animation: in-float 7s ease-in-out infinite alternate;
+}
+.in-float.is-late { animation-duration: 9s; animation-direction: alternate-reverse; }
+html[data-theme='dark'] .in-float { background: var(--cool-800); box-shadow: 0 0 0 1px var(--c-line-strong), 0 24px 48px -16px rgb(0 0 0 / 0.8); }
+@keyframes in-float {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+/* 낮은 화면에서는 제목과 겹치므로 감춘다 */
+@media (height < 720px) {
+  .in-floats { display: none; }
+}
+
+@keyframes in-caret { 50% { opacity: 0; } }
+.in-caret::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 16px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--c-brand);
+  animation: in-caret 1s steps(1) infinite;
+}
+.in-pop { animation: pop-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+
+.in-page details > summary { list-style: none; }
+.in-page details > summary::-webkit-details-marker { display: none; }
+.in-page details[open] .in-turn { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.in-page) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .in-rv { opacity: 1; transform: none; transition: none; }
+  .in-pop, .in-float, .in-caret::after { animation: none; }
+}

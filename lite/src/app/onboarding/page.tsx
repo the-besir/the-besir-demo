@@ -6,8 +6,7 @@
  * ?add=1 이면 다른 네이버 계정의 매장을 더한다.
  */
 import type { Connection } from '@lite/shared';
-import { Button, ChannelIcon } from '@lite/ui';
-import { Bot, ChevronLeft, MessageSquareText, Store as StoreIcon } from 'lucide-react';
+import { Button, ChannelIcon, Robot, ChevronLeft, MessageSquare, StoreIcon } from '@lite/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useState } from 'react';
 import { ConnectSheet } from '@/components/connect-sheet';
@@ -25,8 +24,8 @@ export default function OnboardingPage() {
 
 const STEPS = [
   { icon: StoreIcon, title: '매장을 자동으로 불러와요', sub: '스마트플레이스에서 관리 중인 매장이 모두 등록돼요' },
-  { icon: MessageSquareText, title: '답글 안 단 리뷰를 모아요', sub: '네이버 방문자 리뷰를 리뷰함에 보여 드려요' },
-  { icon: Bot, title: '사장님 말투로 답글을 달아요', sub: '좋은 리뷰는 자동으로, 아쉬운 리뷰는 확인 후 등록해요' },
+  { icon: MessageSquare, title: '답글 안 단 리뷰를 모아요', sub: '네이버 방문자 리뷰를 리뷰함에 보여 드려요' },
+  { icon: Robot, title: '사장님 말투로 답글을 달아요', sub: '좋은 리뷰는 자동으로, 아쉬운 리뷰는 확인 후 등록해요' },
 ];
 
 function Onboarding() {
@@ -51,45 +50,43 @@ function Onboarding() {
   }, []);
 
   return (
-    <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-lg flex-col px-5">
+    <div className="pt-safe pb-safe mx-auto flex min-h-dvh max-w-lg flex-col px-4 lg:justify-center">
       <div className="flex h-14 items-center">
         {adding ? (
-          <button onClick={() => router.back()} className="-ml-2 flex size-10 items-center justify-center rounded-full text-ink-2" aria-label="뒤로">
-            <ChevronLeft className="size-6" />
+          <button onClick={() => router.back()} className="-ml-3 flex size-11 items-center justify-center rounded-full text-ink" aria-label="뒤로">
+            <ChevronLeft className="size-5" />
           </button>
         ) : (
           <Logo size={24} />
         )}
       </div>
 
-      <div className="flex flex-1 flex-col pt-6">
+      <div className="flex flex-1 flex-col pt-6 lg:flex-none">
         <ChannelIcon channel="naver" size={48} />
-        <h1 className="mt-5 text-[26px] leading-tight font-extrabold tracking-tight">
+        <h1 className="mt-5 text-2xl font-semibold">
           {adding ? '다른 네이버 계정의 매장을' : '네이버 스마트플레이스를'}
           <br />
           연결해 주세요
         </h1>
-        <p className="mt-2 text-[15px] leading-relaxed text-ink-3">스마트플레이스에 로그인하는 네이버 아이디면 돼요. 매장 등록은 따로 하지 않아요.</p>
+        <p className="mt-2 text-base text-ink-2">스마트플레이스에 로그인하는 네이버 아이디면 돼요. 매장 등록은 따로 하지 않아요.</p>
 
-        <ul className="mt-8 flex flex-col gap-4">
+        <ul className="mt-8 flex flex-col divide-y divide-line border-y border-line">
           {STEPS.map(({ icon: Icon, title, sub }) => (
-            <li key={title} className="flex gap-3.5">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Icon className="size-5" />
-              </span>
+            <li key={title} className="flex gap-3 py-4">
+              <Icon className="mt-0.5 size-5 shrink-0 text-ink-2" />
               <span>
-                <span className="block text-[15px] font-semibold">{title}</span>
-                <span className="block text-[13px] text-ink-3">{sub}</span>
+                <span className="block text-base font-medium">{title}</span>
+                <span className="mt-0.5 block text-label text-ink-2">{sub}</span>
               </span>
             </li>
           ))}
         </ul>
 
-        <div className="mt-auto pt-10 pb-4">
+        <div className="mt-auto pt-10 pb-4 lg:mt-0">
           <Button size="lg" block onClick={() => setOpen(true)}>
             네이버 계정 연결하기
           </Button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-ink-3">연결을 시작하면 홈으로 돌아가요. 다음 단계에서 인스타그램 · 스레드를 이어요.</p>
+          <p className="mt-3 text-center text-xs text-ink-2">연결을 시작하면 홈으로 돌아가요. 다음 단계에서 인스타그램 · 스레드를 이어요.</p>
         </div>
       </div>
 

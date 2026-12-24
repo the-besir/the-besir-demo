@@ -44,18 +44,18 @@ export function ConsentRows() {
           .filter(Boolean)
           .join(' · ');
         return (
-          <div key={kind} className="flex items-center gap-3 px-4 py-3.5">
-            <span className="min-w-0 flex-1">
+          <div key={kind} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4">
+            <span className="max-w-full">
               {c.href ? (
-                <Link href={c.href} className="block text-[15px] font-semibold underline-offset-2 hover:underline">
+                <Link href={c.href} className="block text-base font-medium underline-offset-4 hover:underline">
                   {c.title}
                 </Link>
               ) : (
-                <span className="block text-[15px] font-semibold">{c.title}</span>
+                <span className="block text-base font-medium">{c.title}</span>
               )}
-              <span className="block truncate text-[13px] text-ink-3">{detail}</span>
+              <span className="mt-0.5 block text-label text-ink-2">{detail}</span>
             </span>
-            <div className="flex shrink-0 overflow-hidden rounded-lg text-[13px] font-semibold" role="group" aria-label={c.title}>
+            <div className="flex w-full gap-1 rounded-xl bg-muted p-1 sm:w-auto" role="group" aria-label={c.title}>
               {([true, false] as const).map((v) => {
                 const on = agreed === v;
                 const disabled = busy === kind || !q.data || on || (locked && !v);
@@ -66,7 +66,10 @@ export function ConsentRows() {
                     aria-pressed={on}
                     disabled={disabled}
                     onClick={() => set(kind, v)}
-                    className={cn('h-9 px-3.5 transition', on ? 'bg-ink text-card' : 'bg-muted text-ink-3', !on && disabled && 'opacity-50', !disabled && 'active:scale-[0.97]')}
+                    className={cn(
+                      'h-9 flex-1 rounded-lg px-4 text-sm transition-colors sm:flex-none',
+                      on ? 'bg-on font-semibold text-ink shadow-lift' : disabled ? 'font-medium text-ink-off' : 'font-medium text-ink-2 hover:text-ink',
+                    )}
                   >
                     {v ? '동의' : '미동의'}
                   </button>

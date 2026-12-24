@@ -1,6 +1,6 @@
-/** 안내 화면에서 고르는 화면 (프랜차이즈 ERP 셋 + 더비서 라이트 둘 + 엘케이빌더 둘) */
+/** 안내 화면에서 고르는 화면 (프랜차이즈 ERP 셋 + 더비서 라이트 셋 + 엘케이빌더 둘) */
 export interface Entry {
-  key: 'web' | 'hq' | 'owner' | 'lite-web' | 'lite' | 'lk-web' | 'lk';
+  key: 'web' | 'hq' | 'owner' | 'lite-intro' | 'lite-web' | 'lite' | 'lk-web' | 'lk';
   /** erp: 안성깍두기 프랜차이즈 버전, lite: 개인 매장 사장님용 더비서 라이트, lk: 인테리어 회사 엘케이빌더 버전 */
   product: 'erp' | 'lite' | 'lk';
   /** PC 화면이면 true (아니면 휴대폰 프레임) */
@@ -48,6 +48,17 @@ export const ENTRIES: Entry[] = [
     href: '/app/owner',
     src: '/owner',
     points: ['오후 3시 마감 발주', '발주 · 매출 현황', '정산 · 청구서', '공지 동의 · 서명'],
+  },
+  {
+    key: 'lite-intro',
+    product: 'lite',
+    pc: true,
+    title: '라이트 랜딩페이지',
+    who: '처음 온 사장님 · PC',
+    desc: '더비서 라이트가 어떤 서비스인지 알려 주는 소개 페이지. 요금을 보고 가입까지 이어지는 화면',
+    href: '/web/lite-intro',
+    src: '/lite/intro',
+    points: ['움직이는 제품 화면', '더비서와 차이점', '월 · 연간 요금', '가입으로 이어지기'],
   },
   {
     key: 'lite-web',

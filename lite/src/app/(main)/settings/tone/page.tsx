@@ -1,8 +1,7 @@
 'use client';
 
-import { planOf, PLANS, type ToneSettings } from '@lite/shared';
-import { Badge, Button, Card, Chip, Field, Input, Switch, Textarea, cn, useToast } from '@lite/ui';
-import { Plus, Sparkles, X } from 'lucide-react';
+import { planOf, type ToneSettings } from '@lite/shared';
+import { ChevronRight, Pick, Select, Badge, Button, Card, Chip, Field, Input, Switch, Textarea, useToast, Plus, X } from '@lite/ui';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/shell';
@@ -46,89 +45,82 @@ export default function TonePage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl lg:mx-auto">
       <PageHeader title="답글 말투" sub="AI 가 사장님처럼 쓰도록 알려 주세요" back="/settings" />
-      <div className="flex flex-col gap-4">
-        <Card className="p-5">
-          <h3 className="text-[15px] font-bold">말투 템플릿</h3>
-          <p className="mt-1 text-[13px] text-ink-3">고른 말투로 리뷰 · 댓글 답글을 써요.</p>
+      <div className="flex flex-col lg:gap-5">
+        <Card first>
+          <h2 className="text-lg font-semibold">말투 고르기</h2>
+          <p className="mt-1 text-label text-ink-2">고른 말투로 리뷰 · 댓글 답글을 써요.</p>
           {tpls.data?.length ? (
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {tpls.data.map((tp) => {
                 const on = t.templateId === tp.id;
                 return (
-                  <button
-                    key={tp.id}
-                    onClick={() => set({ templateId: tp.id })}
-                    className={cn('rounded-xl border p-3 text-left transition', on ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line')}
-                    aria-pressed={on}
-                  >
-                    <span className="flex items-center gap-1.5 text-[14px] font-bold">
+                  <Pick key={tp.id} on={on} onClick={() => set({ templateId: tp.id })} className="p-4">
+                    <span className="flex items-center gap-2 pr-6 text-base font-medium">
                       {tp.name}
-                      {tp.emoji && <span className="text-xs font-medium text-ink-3">이모지</span>}
+                      {tp.emoji && <span className="text-xs font-normal text-ink-2">이모지 씀</span>}
                     </span>
-                    <span className="mt-0.5 block text-xs text-ink-3">{tp.description}</span>
-                    {tp.samples[0] && <span className="mt-2 line-clamp-2 block rounded-lg bg-muted px-2.5 py-2 text-xs leading-relaxed text-ink-2">{tp.samples[0]}</span>}
-                  </button>
+                    <span className="mt-0.5 block text-label text-ink-2">{tp.description}</span>
+                    {tp.samples[0] && <span className="mt-3 line-clamp-2 block text-sm">“{tp.samples[0]}”</span>}
+                  </Pick>
                 );
               })}
             </div>
           ) : (
             <>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mt-4 grid grid-cols-2 gap-2">
                 {STYLES.map((s) => (
-                  <button key={s.value} onClick={() => set({ style: s.value, templateId: null })} className={cn('rounded-xl border p-3 text-left transition', t.style === s.value ? 'border-brand bg-brand-soft/60 ring-2 ring-brand/15' : 'border-line')}>
-                    <span className="text-[14px] font-bold">{s.label}</span>
-                    <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-ink-3">{s.sample}</span>
-                  </button>
+                  <Pick key={s.value} on={t.style === s.value} onClick={() => set({ style: s.value, templateId: null })} className="p-4">
+                    <span className="block pr-6 text-base font-medium">{s.label}</span>
+                    <span className="mt-1 line-clamp-2 block text-label text-ink-2">{s.sample}</span>
+                  </Pick>
                 ))}
               </div>
               <div className="mt-4 flex items-center justify-between">
-                <span className="text-[14px] font-semibold">이모지 쓰기</span>
+                <span className="text-base font-medium">이모지 쓰기</span>
                 <Switch checked={t.emoji} onChange={(v) => set({ emoji: v })} label="이모지" />
               </div>
             </>
           )}
         </Card>
 
-        <Card className="p-5">
-          <h3 className="flex items-center gap-2 text-[15px] font-bold">
-            내가 쓴 답글 예시 <Badge tone="brand"><Sparkles className="size-3" /> 가장 효과 좋아요</Badge>
-          </h3>
-          <p className="mt-1 text-[13px] text-ink-3">평소에 직접 단 답글을 2~3개 넣으면 AI 가 그대로 따라 써요.</p>
-          <div className="mt-3 flex flex-col gap-2">
+        <Card>
+          <h2 className="text-lg font-semibold">내가 쓴 답글 예시</h2>
+          <p className="mt-1 text-label text-ink-2">직접 단 답글을 2~3개 넣으면 가장 비슷하게 써요.</p>
+          <div className="mt-4 flex flex-col gap-2">
             {t.samples.map((s, i) => (
-              <div key={i} className="flex items-start gap-2 rounded-xl bg-muted p-3 text-[13px] leading-relaxed">
-                <span className="flex-1">{s}</span>
-                <button onClick={() => set({ samples: t.samples.filter((_, k) => k !== i) })} className="text-ink-3" aria-label="빼기">
-                  <X className="size-4" />
+              <div key={i} className="flex items-start gap-2 rounded-xl bg-block-hi p-4 text-sm lg:bg-card">
+                <span className="min-w-0 flex-1">{s}</span>
+                <button onClick={() => set({ samples: t.samples.filter((_, k) => k !== i) })} className="relative shrink-0 text-ink-2 after:absolute after:-inset-3 hover:text-ink" aria-label="빼기">
+                  <X className="size-5" />
                 </button>
               </div>
             ))}
-            <Textarea rows={3} value={newSample} onChange={(e) => setNewSample(e.target.value)} placeholder="예: 늘 찾아주셔서 감사합니다! 다음엔 계란말이 서비스 드릴게요 ㅎㅎ" />
+            <Textarea aria-label="새 답글 예시" rows={3} value={newSample} onChange={(e) => setNewSample(e.target.value)} placeholder="예: 늘 찾아주셔서 감사합니다! 다음엔 계란말이 서비스 드릴게요 ㅎㅎ" />
             <Button variant="secondary" disabled={!newSample.trim()} onClick={() => (set({ samples: [...t.samples, newSample.trim()] }), setNewSample(''))}>
-              <Plus className="size-4" /> 예시 추가
+              <Plus className="size-5" /> 예시 추가
             </Button>
           </div>
         </Card>
 
-        <Card className="p-5">
+        <Card>
           <Field label="맺음말" hint="답글 끝에 붙여요. 비우면 붙이지 않아요.">
             <Input value={t.signature} onChange={(e) => set({ signature: e.target.value })} placeholder="- 온기식당 사장 드림" />
           </Field>
-          <div className="mt-4">
-            <span className="mb-1.5 block text-[13px] font-semibold text-ink-2">쓰지 말 말</span>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="mt-6">
+            <span className="mb-2 block text-label font-medium text-ink-2">쓰지 말 말</span>
+            <div className="flex flex-wrap gap-2 [&>input]:max-w-48">
               {t.bannedWords.map((w) => (
                 <Chip key={w} onClick={() => set({ bannedWords: t.bannedWords.filter((x) => x !== w) })}>
-                  {w} <X className="size-3" />
+                  {w} <X className="size-4 text-ink-2" />
                 </Chip>
               ))}
               <Input
-                className="h-8 w-36 rounded-full px-3 text-[13px]"
+                inputSize="md" aria-label="쓰지 말 말 추가"
                 value={newBan}
                 onChange={(e) => setNewBan(e.target.value)}
-                placeholder="+ 단어 추가"
+                placeholder="단어를 적고 엔터"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && newBan.trim()) {
                     set({ bannedWords: [...t.bannedWords, newBan.trim()] });
@@ -140,39 +132,38 @@ export default function TonePage() {
           </div>
         </Card>
 
-        <Card className="p-5">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h3 className="flex items-center gap-2 text-[15px] font-bold">
-                네이버 리뷰 자동 답글 {!canAuto && <Badge tone="brand">결제 후</Badge>}
-              </h3>
-              <p className="mt-1 text-[13px] leading-relaxed text-ink-3">AI 가 좋은 리뷰로 본 것에 고른 말투로 답글을 바로 달아요. 불만 · 아쉬운 리뷰는 리뷰함에 남겨 두고 사장님이 확인한 뒤 등록해요.</p>
+        <Card>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+                네이버 리뷰 자동 답글 {!canAuto && <Badge>결제 후</Badge>}
+              </h2>
+              <p className="mt-1 text-label text-ink-2">AI 가 좋은 리뷰로 본 것에 고른 말투로 답글을 바로 달아요. 불만 · 아쉬운 리뷰는 리뷰함에 남겨 두고 사장님이 확인한 뒤 등록해요.</p>
             </div>
             <Switch checked={t.autoReply.enabled} disabled={!canAuto} onChange={(v) => set({ autoReply: { ...t.autoReply, enabled: v } })} label="자동 답글" />
           </div>
           {!canAuto && (
-            <Link href="/settings/plan" className="mt-3 inline-block text-[13px] font-semibold text-brand">
-              요금제 보기 →
+            <Link href="/settings/plan" className="mt-2 -mb-2 inline-flex h-11 items-center gap-1 text-sm font-medium lg:h-8">
+              요금제 보기 <ChevronRight className="size-4" />
             </Link>
           )}
           {t.autoReply.enabled && (
-            <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="언제 달까요">
-                <select
+                <Select
                   value={t.autoReply.at === 'now' ? 'now' : 'time'}
                   onChange={(e) => set({ autoReply: { ...t.autoReply, at: e.target.value === 'now' ? 'now' : '21:00' } })}
-                  className="h-12 w-full rounded-xl border border-line bg-card px-3 text-[15px]"
                 >
                   <option value="now">리뷰가 오면 바로</option>
                   <option value="time">하루 한 번 정한 시각에</option>
-                </select>
+                </Select>
               </Field>
               {t.autoReply.at === 'now' ? (
                 <Field label="별점이 있는 리뷰는">
-                  <select value={t.autoReply.minRating} onChange={(e) => set({ autoReply: { ...t.autoReply, minRating: Number(e.target.value) } })} className="h-12 w-full rounded-xl border border-line bg-card px-3 text-[15px]">
+                  <Select value={t.autoReply.minRating} onChange={(e) => set({ autoReply: { ...t.autoReply, minRating: Number(e.target.value) } })}>
                     <option value={5}>5점만</option>
                     <option value={4}>4점 이상</option>
-                  </select>
+                  </Select>
                 </Field>
               ) : (
                 <Field label="등록 시각">
@@ -183,7 +174,7 @@ export default function TonePage() {
           )}
         </Card>
 
-        <div className="pb-safe sticky bottom-[calc(62px+var(--lite-safe-bottom,env(safe-area-inset-bottom)))] -mx-4 bg-canvas/90 px-4 py-3 backdrop-blur-xl lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+        <div className="sticky bottom-[calc(76px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] z-20 -mx-4 bg-canvas px-4 py-3 lg:static lg:m-0 lg:p-0">
           <Button block size="lg" onClick={save} loading={saving}>
             저장
           </Button>

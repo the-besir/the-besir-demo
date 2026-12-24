@@ -1,4 +1,5 @@
 export * from './primitives';
+export * from './icons';
 export * from './overlay';
 export * from './channel';
 export * from './charts';

@@ -89,7 +89,7 @@ export default function TermsPage() {
           <li>AI 결과물은 참고용 초안입니다. 회사는 그 정확성, 완전성, 특정 목적 적합성을 보증하지 않습니다.</li>
           <li>회원은 답글 · 게시물을 등록하기 전에 내용을 확인할 책임이 있습니다. 자동 답글을 켠 경우 자동으로 등록되는 답글도 회원이 등록한 것으로 봅니다. 회원은 언제든 자동 답글을 끌 수 있습니다.</li>
           <li>AI 결과물과 회원이 서비스로 등록한 답글 · 게시물에 대한 권리와 책임은 회원에게 있습니다.</li>
-          <li>회사는 AI 처리를 위해 리뷰 · 댓글 본문과 회원이 입력한 내용을 AI 처리 업체에 보낼 수 있습니다. 자세한 내용은 <Link href="/privacy" className="font-semibold text-brand underline">개인정보 처리방침</Link>에 적습니다.</li>
+          <li>회사는 AI 처리를 위해 리뷰 · 댓글 본문과 회원이 입력한 내용을 AI 처리 업체에 보낼 수 있습니다. 자세한 내용은 <Link href="/privacy" className="font-semibold text-brand-mark underline">개인정보 처리방침</Link>에 적습니다.</li>
         </Ol>
       </Article>
 
@@ -115,7 +115,7 @@ export default function TermsPage() {
       <Article n={9} title="해지와 환불">
         <Ol>
           <li>회원은 설정 &gt; 요금제에서 언제든 구독을 해지할 수 있습니다. 해지하면 다음 결제가 되지 않고, 이미 낸 기간이 끝날 때까지 쓸 수 있고, 그 뒤 서비스 이용이 멈춥니다.</li>
-          <li>청약철회와 환불은 <Link href="/refund" className="font-semibold text-brand underline">환불 정책</Link>에 따릅니다.</li>
+          <li>청약철회와 환불은 <Link href="/refund" className="font-semibold text-brand-mark underline">환불 정책</Link>에 따릅니다.</li>
         </Ol>
       </Article>
 

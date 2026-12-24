@@ -1,32 +1,37 @@
 'use client';
 
-import { Card, cn } from '@lite/ui';
-import { ChevronRight } from 'lucide-react';
+import { Card, ChevronRight, cn } from '@lite/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
+/** 제목 + 줄 목록 한 덩어리 */
+export function SettingsGroup({ title, sub, first, children }: { title?: ReactNode; sub?: ReactNode; first?: boolean; children: ReactNode }) {
   return (
-    <div>
-      {title && <p className="mb-2 px-1 text-[13px] font-semibold text-ink-3">{title}</p>}
-      <Card className="divide-y divide-line overflow-hidden">{children}</Card>
-    </div>
+    <Card first={first} className="lg:py-5">
+      {title && (
+        <div className="mb-1">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {sub && <p className="mt-1 text-label text-ink-2">{sub}</p>}
+        </div>
+      )}
+      <div className="divide-y divide-line">{children}</div>
+    </Card>
   );
 }
 
 export function SettingsRow({ href, icon, title, detail, right, onClick, danger }: { href?: string; icon?: ReactNode; title: ReactNode; detail?: ReactNode; right?: ReactNode; onClick?: () => void; danger?: boolean }) {
   const inner = (
     <>
-      {icon && <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', danger ? 'bg-bad-soft text-bad' : 'bg-muted text-ink-2')}>{icon}</span>}
+      {icon && <span className={cn('shrink-0', danger ? 'text-bad' : 'text-ink-2')}>{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className={cn('block text-[15px] font-semibold', danger && 'text-bad')}>{title}</span>
-        {detail && <span className="block truncate text-[13px] text-ink-3">{detail}</span>}
+        <span className={cn('block text-base font-medium', danger && 'text-bad')}>{title}</span>
+        {detail && <span className="mt-0.5 block text-label text-ink-2">{detail}</span>}
       </span>
       {right}
-      {(href || onClick) && !right && <ChevronRight className="size-5 shrink-0 text-ink-3" />}
+      {(href || onClick) && !right && !danger && <ChevronRight className="size-5 shrink-0 text-ink-3" />}
     </>
   );
-  const cls = 'flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition hover:bg-muted/60 active:bg-muted';
+  const cls = 'group flex min-h-14 w-full items-center gap-3 py-3 text-left';
   if (href)
     return (
       <Link href={href} className={cls}>
