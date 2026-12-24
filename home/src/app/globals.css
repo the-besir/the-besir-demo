@@ -265,3 +265,13 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 .nav-card.k-lite .aw-kpi .hot, .nav-card.k-lite-web .aw-kpi .hot, .nav-card.k-lite .ap-big { background: linear-gradient(135deg, #a5a0ff, var(--kk)); }
 .nav-card.k-lite-web .aw-chart em { background: #c9c5ff; }
 .nav-card.k-lite-web .aw-chart em:last-child { background: var(--kk); }
+
+/* 엘케이빌더 카드는 엘케이빌더 색(짙은 녹색) */
+.nav-lk { margin-top: 44px; }
+.nav-brand.nav-lk img, .fl-group.lk .fl-brand img { filter: none; }
+.nav-card.k-lk, .nav-card.k-lk-web { --kk: #2b5a3c; --acc: #2b5a3c; }
+.nav-card.k-lk .aw-kpi .hot, .nav-card.k-lk-web .aw-kpi .hot, .nav-card.k-lk .ap-big { background: linear-gradient(135deg, #7fae8f, var(--kk)); }
+.nav-card.k-lk-web .aw-chart em { background: #bcd6c5; }
+.nav-card.k-lk-web .aw-chart em:last-child { background: var(--kk); }
+.fl-group.lk .frame-links a:hover { border-color: rgba(43, 90, 60, 0.45); color: #2b5a3c; }
+.fl-group.lk .frame-links a:hover .fl-ic { background: #edf5f0; color: #2b5a3c; }

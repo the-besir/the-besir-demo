@@ -3,7 +3,7 @@ import { ENTRIES, type Entry } from '../lib';
 
 /**
  * 더비서 데모 안내 화면. 사이트 전체는 더비서 브랜드이고,
- * 들어가는 세 화면(본사 웹 · 본사 앱 · 점주 웹앱)은 고객 브랜드 안성깍두기 버전이다.
+ * 들어가는 화면은 고객 브랜드 안성깍두기 셋, 더비서 라이트 둘, 고객 브랜드 엘케이빌더 둘이다.
  */
 export default function Home() {
   return (
@@ -17,7 +17,7 @@ export default function Home() {
       <section className="nav-hero">
         <h1>어떤 화면으로 들어갈까요?</h1>
         <p>
-          프랜차이즈 본사를 위한 AI 비서, 더비서의 데모예요. 위 세 화면은 고객 브랜드 안성깍두기에 맞춘 실제 화면, 아래 두 화면은 개인 매장 사장님용 더비서 라이트이고, 매장 · 매출 · 리뷰 같은 데이터는 모두 지어낸 값이에요.
+          고객 브랜드 안성깍두기 · 엘케이빌더에 맞춘 실제 화면과 개인 매장용 더비서 라이트를 볼 수 있어요. 매장 · 매출 · 현장 같은 데이터는 모두 지어낸 값이에요.
         </p>
       </section>
 
@@ -47,8 +47,21 @@ export default function Home() {
         ))}
       </section>
 
+      <div className="nav-brand nav-lk">
+        <img src="/logo-lk.png" alt="" />
+        <span>
+          <b>엘케이빌더</b> · 인테리어 회사 · 계정 없이 로그인만 누르면 들어가요
+        </span>
+      </div>
+
+      <section className="nav-grid two">
+        {ENTRIES.filter((e) => e.product === 'lk').map((e) => (
+          <Card key={e.key} e={e} />
+        ))}
+      </section>
+
       <footer className="nav-foot">
-        저장 · 수정 버튼은 눌러도 데모 서버를 다시 켜면 처음으로 돌아가요 · 이름 · 전화번호 · 사업자번호는 모두 가상
+        저장 · 수정해도 이 브라우저에서만 바뀌어요 · 엘케이빌더는 2026년 12월 25일 화면으로 맞춰 뒀어요 · 이름 · 전화번호 · 사업자번호는 모두 가상
       </footer>
     </main>
   );

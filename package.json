@@ -8,9 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "turbo run dev --filter=home --filter=admin --filter=portal --filter=lite",
+    "dev": "turbo run dev --filter=home --filter=admin --filter=portal --filter=lite --filter=lk",
     "build": "turbo run build",
-    "start": "turbo run start --filter=home --filter=admin --filter=portal --filter=lite",
+    "start": "turbo run start --filter=home --filter=admin --filter=portal --filter=lite --filter=lk",
     "typecheck": "turbo run typecheck",
     "build:site": "node scripts/build-site.mjs"
   },
