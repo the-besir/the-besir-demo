@@ -72,14 +72,14 @@ function Login() {
             <p className="mt-2 text-base">김치찌개가 정말 진해요. 반찬도 깔끔하고 사장님도 친절하세요!</p>
           </div>
           <div className="mt-2 ml-10 rounded-2xl bg-white p-5 text-[#12161c]">
-            <p className="text-xs text-[#505966]">AI 가 쓴 답글</p>
+            <p className="text-xs text-[#505966]">더비서가 쓴 답글</p>
             <p className="mt-1 text-base">소담한하루님, 맛있게 드셔 주셔서 감사해요. 다음에 오시면 계란말이도 꼭 챙겨 드릴게요.</p>
-            <div className="mt-4 flex h-10 items-center justify-center rounded-xl bg-[#6838fd] text-sm font-medium text-white">네이버에 답글 등록</div>
+            <div className="mt-4 flex h-10 items-center justify-center rounded-xl bg-[#12161c] text-sm font-medium text-white">네이버에 등록</div>
           </div>
         </div>
 
         <h2 className="text-3xl font-semibold">
-          리뷰 답글은 AI 가,
+          리뷰 답글은 더비서가,
           <br />
           사장님은 확인만.
         </h2>
@@ -101,7 +101,7 @@ function Login() {
           <h1 className="mt-8 text-2xl font-semibold lg:mt-0 lg:text-3xl">
             리뷰 답글부터 인스타까지
             <br />
-            AI 비서와 함께
+            더비서와 함께
           </h1>
           <p className="mt-2 text-base text-ink-2">가입은 카드 없이, 결제하면 바로 시작해요.</p>
 

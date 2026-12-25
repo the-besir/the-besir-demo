@@ -1,6 +1,6 @@
 'use client';
 
-import { ago, CHANNELS, type ChannelKey, type Connection } from '@lite/shared';
+import { ago, CHANNELS, hasDeliverySales, type ChannelKey, type Connection } from '@lite/shared';
 import { Badge, Button, ChannelIcon, Sheet, Skeleton, useToast, Lock } from '@lite/ui';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -12,14 +12,15 @@ import { useApp } from '@/lib/app-context';
 import { invalidate, useQuery } from '@/lib/query';
 
 const DESC: Record<ChannelKey, string> = {
-  naver: '방문자 리뷰 모으기 · AI 분석 · 답글 등록',
+  naver: '방문자 리뷰 모으기 · 분석 · 답글 등록',
   ig: '댓글 답글 · 게시물 · 릴스 · 스토리 올리기',
   th: '답글 · 글 올리기',
-  bm: '배민 리뷰 답글',
-  cpe: '쿠팡이츠 리뷰 답글',
-  ygy: '요기요 리뷰 답글',
-  ddg: '땡겨요 리뷰 답글',
-  pos: '어제 매출 · 메뉴별 판매 보기',
+  bm: '리뷰 답글 · 주문 · 매출 · 정산',
+  cpe: '리뷰 답글 · 주문 · 매출 · 정산',
+  ygy: '리뷰 답글 · 주문 · 매출',
+  bdtg: '리뷰 답글 · 주문 · 매출',
+  ddg: '리뷰 답글',
+  pos: '홀 매출 · 메뉴별 판매',
 };
 
 function StatusBadge({ c }: { c: Connection }) {
@@ -81,13 +82,13 @@ export default function ConnectionsPage() {
 
   const groups: { title: string; keys: ChannelKey[]; soon?: string }[] = [
     { title: '리뷰 · SNS', keys: ['naver', 'ig', 'th'] },
-    { title: '배달앱', keys: ['bm', 'cpe', 'ygy', 'ddg'], soon: '곧 열려요' },
-    { title: '매출', keys: ['pos'], soon: '곧 열려요' },
+    { title: '배달앱', keys: ['bm', 'cpe', 'ygy', 'bdtg', 'ddg'] },
+    { title: '포스(POS)', keys: ['pos'], soon: '곧 열려요' },
   ];
 
   return (
     <div className="max-w-2xl lg:mx-auto">
-      <PageHeader title="채널 연결" sub="연결한 채널의 리뷰 · 댓글이 한곳에 모여요" back="/settings" />
+      <PageHeader title="채널 연결" sub="연결한 채널의 리뷰 · 댓글 · 매출이 한곳에 모여요" back="/settings" />
       <div className="flex flex-col lg:gap-5">
         {groups.map((g, gi) => (
           <SettingsGroup
@@ -176,7 +177,7 @@ export default function ConnectionsPage() {
           </div>
         }
       >
-        <p className="text-base text-ink-2">저장된 로그인 정보를 바로 지우고, 새 리뷰를 더 가져오지 않아요. 이미 가져온 리뷰는 남아 있어요.</p>
+        <p className="text-base text-ink-2">저장된 로그인 정보를 바로 지우고, 새 {off && hasDeliverySales(off.channel) ? '리뷰와 매출을' : '리뷰를'} 더 가져오지 않아요. 이미 가져온 것은 남아 있어요.</p>
       </Sheet>
     </div>
   );

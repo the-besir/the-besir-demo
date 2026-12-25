@@ -19,6 +19,12 @@ export function num(n: number | null | undefined): string {
   return n.toLocaleString('ko-KR');
 }
 
+/** 원 → '1,284만원'. 만 원이 안 되면 '9,800원' */
+export function man(n: number | null | undefined): string {
+  if (n == null) return '-';
+  return Math.abs(n) < 10_000 ? `${num(Math.round(n))}원` : `${num(Math.round(n / 10_000))}만원`;
+}
+
 export function signed(n: number | null | undefined, digits = 0): string {
   if (n == null) return '';
   const v = digits ? n.toFixed(digits) : Math.round(n).toLocaleString('ko-KR');

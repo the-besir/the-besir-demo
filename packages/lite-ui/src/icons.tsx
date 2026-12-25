@@ -9,6 +9,7 @@ import {
   IconBellRinging,
   IconBookmark,
   IconBuildingStore,
+  IconCoins,
   IconBulb,
   IconCalendarClock,
   IconCalendarStats,
@@ -88,6 +89,7 @@ export const Bell = line(IconBell);
 export const BellRing = line(IconBellRinging);
 export const Bookmark = line(IconBookmark);
 export const StoreIcon = line(IconBuildingStore);
+export const Coins = line(IconCoins);
 export const Lightbulb = line(IconBulb);
 export const CalendarClock = line(IconCalendarClock);
 export const CalendarRange = line(IconCalendarStats);

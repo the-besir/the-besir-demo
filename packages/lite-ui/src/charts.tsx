@@ -44,6 +44,7 @@ export function StatTile({
   unit,
   delta,
   deltaLabel,
+  deltaUnit = '',
   goodWhenUp = true,
   trend,
   icon,
@@ -55,6 +56,7 @@ export function StatTile({
   unit?: string;
   delta?: number | null;
   deltaLabel?: string;
+  deltaUnit?: string;
   goodWhenUp?: boolean;
   trend?: (number | null)[];
   icon?: ReactNode;
@@ -77,7 +79,7 @@ export function StatTile({
         <div className="mt-1 flex flex-wrap gap-x-1 text-xs">
           <span className={cn('font-medium tabular', good == null ? 'text-ink-2' : good ? 'text-ok' : 'text-bad')}>
             {delta > 0 ? '+' : delta < 0 ? '−' : ''}
-            {Math.abs(delta).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}
+            {Math.abs(delta).toLocaleString('ko-KR', { maximumFractionDigits: 2 })}{deltaUnit}
           </span>
           {deltaLabel && <span className="text-ink-2">{deltaLabel}</span>}
         </div>
@@ -184,6 +186,7 @@ export function LineChart({
   const [hover, setHover] = useState<number | null>(null);
   const W = 600;
   const vals = data.map((d) => d.value).filter((v): v is number => v != null);
+  const key = vals.join(',');
   const [lo, hi] = useMemo(() => {
     if (domain) return domain;
     if (!vals.length) return [0, 1];
@@ -193,7 +196,7 @@ export function LineChart({
     if (mx === mn) return mn >= 0 ? [0, mx > 0 ? mx * 1.3 : 1] : [mn * 1.3, 0];
     const pad = (mx - mn) * 0.15;
     return [mn - pad, mx + pad];
-  }, [domain, vals.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [domain, key]); // eslint-disable-line react-hooks/exhaustive-deps
   const x = (i: number) => (data.length <= 1 ? W / 2 : (i / (data.length - 1)) * W);
   const y = (v: number) => height - 8 - ((v - lo) / (hi - lo || 1)) * (height - 16);
   let d = '';

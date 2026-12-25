@@ -1,10 +1,10 @@
 'use client';
 
 /**
- * 앱 틀. 넓은 화면(lg ≥ 1024px): 왼쪽 사이드바 + 위 막대. 휴대폰 · 앱: 위 머리(매장 바꾸기 · 알림) + 아래 탭 5개 (분석은 사이드바 · 홈에서).
+ * 앱 틀. 넓은 화면(lg ≥ 1024px): 왼쪽 사이드바 + 위 막대. 휴대폰 · 앱: 위 머리(매장 바꾸기 · 알림) + 아래 탭 5개 (분석은 홈, 설정은 위 머리에서).
  */
 import { isPaidPlan, planOf, type Store } from '@lite/shared';
-import { type LiteIcon, Star, ImageIcon, Avatar, Badge, Count, ChevronLeft, Button, Sheet, cn, ChartIcon, Bell, Check, ChevronDown, ChevronRight, HomeIcon, LogOut, MessageCircle, Plus, Settings, Sparkles, StoreIcon } from '@lite/ui';
+import { type LiteIcon, Star, ImageIcon, Avatar, Badge, Count, ChevronLeft, Button, Sheet, cn, ChartIcon, Coins, Bell, Check, ChevronDown, ChevronRight, HomeIcon, LogOut, MessageCircle, Plus, Settings, Sparkles, StoreIcon } from '@lite/ui';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
@@ -13,15 +13,16 @@ import { useApp } from '@/lib/app-context';
 import { useQuery } from '@/lib/query';
 import { Logo } from './logo';
 
-type NavItem = { href: string; label: string; short?: string; icon: LiteIcon; badge?: 'review' | 'comment'; desktopOnly?: boolean };
+type NavItem = { href: string; label: string; short?: string; icon: LiteIcon; badge?: 'review' | 'comment'; /** 휴대폰: 아래 탭 대신 홈(분석) · 위 머리(설정)에서 연다 */ desktopOnly?: boolean };
 
 const NAV: NavItem[] = [
   { href: '/', label: '홈', icon: HomeIcon },
   { href: '/inbox', label: '리뷰함', short: '리뷰', icon: Star, badge: 'review' },
   { href: '/comments', label: '댓글함', short: '댓글', icon: MessageCircle, badge: 'comment' },
   { href: '/posts', label: '게시물', icon: ImageIcon },
+  { href: '/sales', label: '매출', icon: Coins },
   { href: '/insights', label: '분석', icon: ChartIcon, desktopOnly: true },
-  { href: '/settings', label: '설정', icon: Settings },
+  { href: '/settings', label: '설정', icon: Settings, desktopOnly: true },
 ];
 
 /** 처음 시작 튜토리얼 중에는 홈 · 설정만 보인다 */
@@ -91,7 +92,7 @@ function Sidebar({ onStore }: { onStore: () => void }) {
       </nav>
       {(!me?.setup || me.setup.done) && (
         <Button variant="secondary" block className="mt-4 shrink-0" onClick={() => router.push('/posts/new')}>
-          <Sparkles className="size-5" /> AI 게시글 만들기
+          <Sparkles className="size-5" /> 게시글 만들기
         </Button>
       )}
       <div className="mt-auto pt-6 pb-3">
@@ -152,8 +153,11 @@ function MobileHeader({ onStore }: { onStore: () => void }) {
       <div className="flex h-14 items-center gap-2 px-4">
         <StoreButton store={store} onClick={onStore} compact />
         <div className="flex-1" />
-        <Link href="/settings/notifications" className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-full text-ink active:bg-muted" aria-label="알림">
+        <Link href="/settings/notifications" className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink active:bg-muted" aria-label="알림">
           <Bell className="size-5" />
+        </Link>
+        <Link href="/settings" className="-mr-3 flex size-11 shrink-0 items-center justify-center rounded-full text-ink active:bg-muted" aria-label="설정">
+          <Settings className="size-5" />
         </Link>
       </div>
     </header>
@@ -170,7 +174,7 @@ function TabBar() {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(76px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] bg-canvas lg:hidden" />
       <nav className="fixed inset-x-3 bottom-[calc(12px+var(--lite-safe-bottom,env(safe-area-inset-bottom,0px)))] z-40 mx-auto flex h-16 max-w-lg rounded-3xl bg-card p-1 shadow-pop ring-1 ring-line lg:hidden">
         {nav
-          .filter((n) => !n.desktopOnly)
+          .filter((n) => !n.desktopOnly || nav.length < NAV.length)
           .map((n) => {
             const on = active(n.href);
             return (

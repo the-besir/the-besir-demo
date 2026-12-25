@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { CtaLink } from './cta';
 
 const P = PLANS.plus;
-const ALL = ['매장 수 제한 없이', 'AI 답글 제한 없이', 'AI 게시글 제한 없이', '네이버 리뷰 자동 답글', '인스타 · 스레드 연결', '불만 리뷰 바로 알림', '손님 목소리 분석', '주간 리포트'];
+const ALL = ['매장 수 제한 없이', '답글 제한 없이', '게시글 제한 없이', '네이버 · 배달앱 리뷰 답글', '좋은 리뷰 자동 답글', '배달앱 매출 모아 보기', '인스타 · 스레드 연결', '불만 리뷰 바로 알림', '손님 목소리 분석', '월요일 주간 리포트'];
 
 export function Price() {
   const [cycle, setCycle] = useState<'monthly' | 'yearly'>('monthly');

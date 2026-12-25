@@ -17,7 +17,7 @@ export function ReviewBody({ item }: { item: InboxItem }) {
           </div>
           <p className="truncate text-label font-normal text-ink-2">
             {CHANNELS[item.channel].short} · {ago(item.writtenAt)}
-            {item.visitCount != null && item.visitCount > 1 && ` · ${item.visitCount}번째 방문`}
+            {item.visitCount != null && item.visitCount > 1 && ` · ${item.visitCount}번째 ${CHANNELS[item.channel].phase === 2 ? '주문' : '방문'}`}
           </p>
         </div>
         {item.ai.sentiment && (

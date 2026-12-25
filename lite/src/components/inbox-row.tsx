@@ -30,7 +30,7 @@ export function ReplyState({ item }: { item: InboxItem }) {
   if (r.status === 'drafting')
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium text-ink">
-        <Loader className="size-4 animate-spin" /> AI 작성 중
+        <Loader className="size-4 animate-spin" /> 쓰는 중
       </span>
     );
   if (item.drafts.length)

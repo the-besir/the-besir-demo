@@ -302,6 +302,43 @@ export interface AiJobState<T = unknown> {
   ahead: number;
 }
 
+/* ───────── 매출 (배달앱) ───────── */
+
+/** 금액은 원. fee · deliveryCost · settle 은 정산이 나온 주문만 (요기요 · 배달특급은 정산을 주지 않아 0) */
+export interface SalesSum {
+  orders: number;
+  amount: number;
+  fee: number;
+  deliveryCost: number;
+  settle: number;
+  cancelled: number;
+}
+export interface SalesDay extends SalesSum {
+  channel: ChannelKey;
+  /** YYYY-MM-DD (한국 날짜) */
+  date: string;
+}
+/** GET /stores/:id/sales?from&to */
+export interface SalesRange {
+  from: string;
+  to: string;
+  channels: (SalesSum & { channel: ChannelKey; label: string })[];
+  total: SalesSum;
+  days: SalesDay[];
+  /** 많이 팔린 메뉴. 원본 API 에는 아직 없다 (SalesOrder.items 에서 묶어야 한다) */
+  menus: { name: string; qty: number; amount: number }[];
+  sync: { channel: ChannelKey; lastAt: string | null }[];
+}
+/** GET /stores/:id/sales/orders */
+export interface SalesOrder {
+  id: string;
+  channel: ChannelKey;
+  orderedAt: string;
+  items: { name: string; qty: number }[];
+  payAmount: number;
+  service: 'delivery' | 'takeout';
+}
+
 /* ───────── 홈 · 분석 ───────── */
 
 export interface HomeSummary {
