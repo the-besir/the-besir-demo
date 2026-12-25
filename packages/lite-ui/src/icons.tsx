@@ -28,6 +28,7 @@ import {
   IconDeviceMobile,
   IconPencil,
   IconExternalLink,
+  IconMoped,
   IconEye,
   IconFileText,
   IconHeadset,
@@ -89,6 +90,7 @@ export const Bell = line(IconBell);
 export const BellRing = line(IconBellRinging);
 export const Bookmark = line(IconBookmark);
 export const StoreIcon = line(IconBuildingStore);
+export const Moped = line(IconMoped);
 export const Coins = line(IconCoins);
 export const Lightbulb = line(IconBulb);
 export const CalendarClock = line(IconCalendarClock);

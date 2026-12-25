@@ -194,12 +194,14 @@ const posts: Post[] = ([
 
 /* ───────── 매출 (배달앱) ───────── */
 
-const hasSales = (ch: ChannelKey) => DELIVERY_SALES.includes(ch);
+// 홀 매출은 포스(pos)에서 온다. 원본 앱에는 아직 없다
+const SALES: ChannelKey[] = ['pos', ...DELIVERY_SALES];
+const hasSales = (ch: ChannelKey) => SALES.includes(ch);
 const ymd = (t: number) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const BASE: Partial<Record<ChannelKey, number>> = { bm: 412_000, cpe: 296_000, ygy: 94_000, bdtg: 58_000 };
+const BASE: Partial<Record<ChannelKey, number>> = { pos: 986_000, bm: 412_000, cpe: 296_000, ygy: 94_000, bdtg: 58_000 };
 /** 요일마다 다른 매출 (일 ~ 토) */
 const DOW = [1.34, 0.82, 0.86, 0.92, 0.98, 1.22, 1.42];
 const rate = (s: string) => ([...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % 100) / 100;
@@ -216,7 +218,7 @@ function salesDay(channel: ChannelKey, date: string): SalesDay | null {
   const paid = channel === 'bm' || channel === 'cpe';
   const fee = paid ? Math.round(amount * (channel === 'bm' ? 0.112 : 0.108)) : 0;
   const deliveryCost = paid ? Math.round(amount * 0.138) : 0;
-  return { channel, date, orders: Math.max(1, Math.round(amount / 21_400)), amount, fee, deliveryCost, settle: paid ? amount - fee - deliveryCost : 0, cancelled: rate(date + channel) > 0.86 ? 1 : 0 };
+  return { channel, date, orders: Math.max(1, Math.round(amount / (channel === 'pos' ? 34_800 : 21_400))), amount, fee, deliveryCost, settle: paid ? amount - fee - deliveryCost : 0, cancelled: rate(date + channel) > 0.86 ? 1 : 0 };
 }
 const sumOf = (L: SalesSum[]): SalesSum => {
   const t: SalesSum = { orders: 0, amount: 0, fee: 0, deliveryCost: 0, settle: 0, cancelled: 0 };
@@ -226,7 +228,7 @@ const sumOf = (L: SalesSum[]): SalesSum => {
 const MENU: [name: string, price: number, share: number][] = [
   ['돼지고기 김치찌개', 11_000, 0.27], ['제육볶음 정식', 12_500, 0.22], ['된장찌개', 10_000, 0.15], ['직화 불고기', 15_900, 0.12], ['계란말이', 8_000, 0.08],
 ];
-const salesChannels = (storeId: string) => DELIVERY_SALES.filter((ch) => connOf(storeId, ch).status === 'connected');
+const salesChannels = (storeId: string) => SALES.filter((ch) => connOf(storeId, ch).status === 'connected');
 
 /* ───────── 연결 · 구독 ───────── */
 
@@ -234,7 +236,7 @@ const conns: Connection[] = [];
 function connOf(storeId: string, channel: ChannelKey): Connection {
   let c = conns.find((x) => x.storeId === storeId && x.channel === channel);
   if (!c) {
-    const connected = storeId === 's1' && ['naver', 'ig', 'bm', 'cpe', 'ygy'].includes(channel);
+    const connected = storeId === 's1' && ['naver', 'ig', 'bm', 'cpe', 'ygy', 'pos'].includes(channel);
     c = {
       id: `c-${storeId}-${channel}`,
       storeId,
@@ -482,7 +484,7 @@ export const demoApi: Api = {
       days,
       total,
       channels: chs.map((channel) => ({ channel, label: CHANNELS[channel].label, ...sumOf(days.filter((d) => d.channel === channel)) })).sort((a, b) => b.amount - a.amount),
-      menus: MENU.map(([name, price, share]) => ({ name, qty: Math.round((total.amount * share) / price), amount: Math.round(total.amount * share) })),
+      menus: MENU.map(([name, price, share]) => ({ name, qty: Math.round((total.amount * share) / price), amount: Math.round(total.amount * share) })).sort((a, b) => b.qty - a.qty),
       sync: chs.map((channel) => ({ channel, lastAt: connOf(storeId, channel).lastSyncAt })),
     };
   },
@@ -491,14 +493,17 @@ export const demoApi: Api = {
     const chs = salesChannels(storeId);
     if (!chs.length) return { orders: [] };
     const end = date === ymd(now()) ? now() : +new Date(`${date}T21:20:00`);
-    const L: [ch: number, minAgo: number, items: SalesOrder['items'], pay: number, service: SalesOrder['service']][] = [
-      [0, 4, [{ name: '돼지고기 김치찌개', qty: 2 }, { name: '계란말이', qty: 1 }], 30_000, 'delivery'],
-      [1, 11, [{ name: '제육볶음 정식', qty: 1 }], 15_500, 'delivery'],
-      [0, 19, [{ name: '직화 불고기', qty: 2 }, { name: '된장찌개', qty: 1 }], 41_800, 'delivery'],
-      [2, 32, [{ name: '제육볶음 정식', qty: 2 }], 25_000, 'takeout'],
-      [1, 47, [{ name: '된장찌개', qty: 2 }, { name: '계란말이', qty: 1 }], 28_000, 'delivery'],
+    const L: [ch: ChannelKey, minAgo: number, items: SalesOrder['items'], pay: number, service: SalesOrder['service']][] = [
+      ['pos', 2, [{ name: '제육볶음 정식', qty: 2 }, { name: '된장찌개', qty: 1 }], 35_000, 'hall'],
+      ['bm', 4, [{ name: '돼지고기 김치찌개', qty: 2 }, { name: '계란말이', qty: 1 }], 30_000, 'delivery'],
+      ['cpe', 11, [{ name: '제육볶음 정식', qty: 1 }], 15_500, 'delivery'],
+      ['pos', 15, [{ name: '직화 불고기', qty: 2 }, { name: '돼지고기 김치찌개', qty: 1 }], 42_800, 'hall'],
+      ['bm', 19, [{ name: '직화 불고기', qty: 2 }, { name: '된장찌개', qty: 1 }], 41_800, 'delivery'],
+      ['ygy', 32, [{ name: '제육볶음 정식', qty: 2 }], 25_000, 'takeout'],
+      ['pos', 38, [{ name: '돼지고기 김치찌개', qty: 3 }, { name: '계란말이', qty: 1 }], 41_000, 'hall'],
+      ['cpe', 47, [{ name: '된장찌개', qty: 2 }, { name: '계란말이', qty: 1 }], 28_000, 'delivery'],
     ];
-    return { orders: L.map(([c, m, items, payAmount, service], i) => ({ id: `${date}-${i}`, channel: chs[c % chs.length], orderedAt: iso(end - m * 60_000), items, payAmount, service })) };
+    return { orders: L.filter(([c]) => chs.includes(c)).map(([channel, m, items, payAmount, service], i) => ({ id: `${date}-${i}`, channel, orderedAt: iso(end - m * 60_000), items, payAmount, service })) };
   },
   async inbox(storeId, q) {
     await sleep(200);

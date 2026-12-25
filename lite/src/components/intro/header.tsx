@@ -8,7 +8,7 @@ import { Logo } from '@/components/logo';
 import { CtaLink } from './cta';
 import { FRANCHISE_URL } from './wrap';
 
-const NAV = [['#review', '리뷰 답글'], ['#sns', '인스타 · 스레드'], ['#sales', '배달앱 매출'], ['#price', '요금'], ['#compare', '더비서와 차이']] as const;
+const NAV = [['#review', '리뷰 답글'], ['#sns', '인스타 · 스레드'], ['#sales', '홀 · 배달 매출'], ['#price', '요금'], ['#compare', '더비서와 차이']] as const;
 
 export function Header() {
   const [open, setOpen] = useState(false);

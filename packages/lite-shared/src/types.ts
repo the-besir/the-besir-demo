@@ -302,7 +302,7 @@ export interface AiJobState<T = unknown> {
   ahead: number;
 }
 
-/* ───────── 매출 (배달앱) ───────── */
+/* ───────── 매출 (배달앱 · 포스) ───────── */
 
 /** 금액은 원. fee · deliveryCost · settle 은 정산이 나온 주문만 (요기요 · 배달특급은 정산을 주지 않아 0) */
 export interface SalesSum {
@@ -336,7 +336,8 @@ export interface SalesOrder {
   orderedAt: string;
   items: { name: string; qty: number }[];
   payAmount: number;
-  service: 'delivery' | 'takeout';
+  /** hall 은 포스에서 온 홀 주문 */
+  service: 'delivery' | 'takeout' | 'hall';
 }
 
 /* ───────── 홈 · 분석 ───────── */

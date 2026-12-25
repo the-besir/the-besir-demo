@@ -126,7 +126,7 @@ export function ConnectSheet({
       {step === 'form' && (
         <div className="flex flex-col gap-5 pt-1">
           <p className="text-base text-ink-2">
-            {channel === 'naver' ? '스마트플레이스에 쓰는 네이버 아이디로 로그인해 주세요.' : `${meta.label} 사장님 사이트 아이디로 로그인해 주세요.`} {hasDeliverySales(channel) ? '리뷰와 지난 3년치 주문 · 매출을 가져오고, 사장님이 누른 답글만 대신 올려요.' : '리뷰를 가져오고, 사장님이 누른 답글만 대신 올려요.'}
+            {channel === 'naver' ? '스마트플레이스에 쓰는 네이버 아이디로 로그인해 주세요.' : channel === 'pos' ? '포스 관리자 사이트 아이디로 로그인해 주세요. 홀 주문과 매출을 가져와요.' : `${meta.label} 사장님 사이트 아이디로 로그인해 주세요.`} {channel === 'pos' ? '' : hasDeliverySales(channel) ? '리뷰와 지난 3년치 주문 · 매출을 가져오고, 사장님이 누른 답글만 대신 올려요.' : '리뷰를 가져오고, 사장님이 누른 답글만 대신 올려요.'}
           </p>
           <Field label="아이디">
             <Input autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="아이디" autoCapitalize="none" />
@@ -153,7 +153,7 @@ export function ConnectSheet({
               </div>
               <p className="mt-4 text-xl font-semibold">연결됐어요!</p>
               <p className="mt-1 text-sm text-ink-2">
-                {channel === 'naver' ? '이 계정의 매장을 불러오고 리뷰를 가져오는 중이에요. 몇 분 뒤 리뷰함에서 확인하세요.' : hasDeliverySales(channel) ? '리뷰와 지난 매출을 최근 것부터 가져오고 있어요. 새 주문은 10분마다 들어와요.' : '리뷰를 가져오는 중이에요. 몇 분 뒤 리뷰함에서 확인하세요.'}
+                {channel === 'naver' ? '이 계정의 매장을 불러오고 리뷰를 가져오는 중이에요. 몇 분 뒤 리뷰함에서 확인하세요.' : channel === 'pos' ? '홀 매출을 최근 것부터 가져오고 있어요. 매출 화면에서 확인하세요.' : hasDeliverySales(channel) ? '리뷰와 지난 매출을 최근 것부터 가져오고 있어요. 새 주문은 10분마다 들어와요.' : '리뷰를 가져오는 중이에요. 몇 분 뒤 리뷰함에서 확인하세요.'}
               </p>
               <Button size="lg" block className="mt-6" onClick={onClose}>
                 확인
