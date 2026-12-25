@@ -105,7 +105,7 @@ export function HeroWindow({ className }: { className?: string }) {
             </div>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]">
-            <StatTile label="어제 매출" value="76" unit="만원" delta={10.2} deltaUnit="%" />
+            <StatTile label="어제 매출" value="180" unit="만원" delta={9.8} deltaUnit="%" />
             <StatTile label="별점" value="4.58" delta={0.06} trend={[4.4, 4.45, 4.42, 4.5, 4.52, 4.58]} />
             <StatTile label="새 리뷰" value="32" unit="개" delta={6} trend={[3, 5, 2, 6, 4, 7, 5]} />
           </div>

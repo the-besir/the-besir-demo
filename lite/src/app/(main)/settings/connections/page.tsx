@@ -1,7 +1,7 @@
 'use client';
 
 import { ago, CHANNELS, hasDeliverySales, type ChannelKey, type Connection } from '@lite/shared';
-import { Badge, Button, ChannelIcon, Sheet, Skeleton, useToast, Lock } from '@lite/ui';
+import { Badge, Button, ChannelIcon, Sheet, Skeleton, useToast } from '@lite/ui';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ConnectSheet } from '@/components/connect-sheet';
@@ -80,10 +80,10 @@ export default function ConnectionsPage() {
     }
   }
 
-  const groups: { title: string; keys: ChannelKey[]; soon?: string }[] = [
+  const groups: { title: string; keys: ChannelKey[] }[] = [
     { title: '리뷰 · SNS', keys: ['naver', 'ig', 'th'] },
     { title: '배달앱', keys: ['bm', 'cpe', 'ygy', 'bdtg', 'ddg'] },
-    { title: '포스(POS)', keys: ['pos'], soon: '곧 열려요' },
+    { title: '포스(POS)', keys: ['pos'] },
   ];
 
   return (
@@ -94,18 +94,13 @@ export default function ConnectionsPage() {
           <SettingsGroup
             key={g.title}
             first={gi === 0}
-            title={
-              <span className="flex items-center gap-2">
-                {g.title} {g.soon && <Badge>{g.soon}</Badge>}
-              </span>
-            }
+            title={g.title}
           >
               {!q.data
                 ? g.keys.map((k) => <Skeleton key={k} className="my-3 h-12" />)
                 : g.keys.map((k) => {
                     const c = q.data!.find((x) => x.channel === k)!;
                     const meta = CHANNELS[k];
-                    const locked = !!g.soon;
                     return (
                       <div key={k} className="flex min-h-16 items-center gap-3 py-4">
                         <ChannelIcon channel={k} size={40} />
@@ -118,9 +113,7 @@ export default function ConnectionsPage() {
                             {c.status === 'connected' ? `${c.account ?? ''} · ${ago(c.lastSyncAt)} 동기화` : c.status === 'needs_login' ? '비밀번호가 바뀌었거나 로그인이 풀렸어요' : DESC[k]}
                           </p>
                         </div>
-                        {locked ? (
-                          <Lock className="size-5 shrink-0 text-ink-3" aria-label="아직 못 써요" />
-                        ) : c.status === 'connected' ? (
+                        {c.status === 'connected' ? (
                           <Button variant="secondary" size="sm" onClick={() => setOff(c)}>
                             끊기
                           </Button>
@@ -177,7 +170,7 @@ export default function ConnectionsPage() {
           </div>
         }
       >
-        <p className="text-base text-ink-2">저장된 로그인 정보를 바로 지우고, 새 {off && hasDeliverySales(off.channel) ? '리뷰와 매출을' : '리뷰를'} 더 가져오지 않아요. 이미 가져온 것은 남아 있어요.</p>
+        <p className="text-base text-ink-2">저장된 로그인 정보를 바로 지우고, 새 {off?.channel === 'pos' ? '홀 매출을' : off && hasDeliverySales(off.channel) ? '리뷰와 매출을' : '리뷰를'} 더 가져오지 않아요. 이미 가져온 것은 남아 있어요.</p>
       </Sheet>
     </div>
   );

@@ -5,14 +5,14 @@ import { Button, Card, CardHeader, Coins, Empty, Segmented, Skeleton } from '@li
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MoreLink } from '@/components/more-link';
-import { addMonth, byDate, dayName, DOW, dateOf, lastDay, monthName, pct, ymdOf } from '@/components/sales/lib';
-import { Calendar, ChannelBars, Delta, MenuRank, MonthStepper, Orders, Rows, Settle, Won } from '@/components/sales/parts';
+import { addMonth, byDate, dayName, DOW, dateOf, lastDay, monthName, pct, splitOf, ymdOf } from '@/components/sales/lib';
+import { Calendar, ChannelBars, Delta, MenuRank, MonthStepper, Orders, Places, Rows, Settle, SidePair, Won } from '@/components/sales/parts';
 import { PageHeader } from '@/components/shell';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
 import { useQuery } from '@/lib/query';
 
-/** 매출: 연결한 배달앱의 주문 · 매출 · 정산 */
+/** 매출: 연결한 포스(홀)와 배달앱의 주문 · 매출 · 정산 */
 export default function SalesPage() {
   const { storeId } = useApp();
   const router = useRouter();
@@ -47,7 +47,7 @@ export default function SalesPage() {
 
   const last = m?.sync.map((s) => s.lastAt).filter((x) => x !== null).sort().at(-1);
   const head = (
-    <PageHeader title="매출" sub={m && !m.channels.length ? '배달앱을 연결하면 매출이 모여요' : last ? `배달앱 ${m!.sync.length}곳 · ${ago(last)}에 새로 가져왔어요` : ' '} action={ym && (!m || m.channels.length > 0) ? <MonthStepper ym={ym} max={thisMonth} onChange={move} /> : undefined} />
+    <PageHeader title="매출" sub={m && !m.channels.length ? '포스나 배달앱을 연결하면 매출이 모여요' : last ? `${m!.sync.some((s) => s.channel === 'pos') ? '홀 포스 · ' : ''}배달앱 ${m!.sync.filter((s) => s.channel !== 'pos').length}곳 · ${ago(last)}에 새로 가져왔어요` : ' '} action={ym && (!m || m.channels.length > 0) ? <MonthStepper ym={ym} max={thisMonth} onChange={move} /> : undefined} />
   );
 
   if (m && !m.channels.length)
@@ -56,9 +56,9 @@ export default function SalesPage() {
         {head}
         <Empty
           icon={<Coins className="size-8" />}
-          title="연결한 배달앱이 없어요"
-          sub="배민 · 쿠팡이츠 · 요기요 · 배달특급을 연결하면 지난 3년치 매출부터 모아 드려요."
-          action={<Button onClick={() => router.push('/settings/connections')}>배달앱 연결하기</Button>}
+          title="연결한 곳이 없어요"
+          sub="포스를 연결하면 홀 매출이, 배달앱을 연결하면 지난 3년치 배달 매출부터 모여요."
+          action={<Button onClick={() => router.push('/settings/connections')}>연결하기</Button>}
         />
       </div>
     );
@@ -71,6 +71,8 @@ export default function SalesPage() {
       </div>
     );
 
+  // 홀(포스)과 배달앱을 둘 다 연결했을 때만 나눈다
+  const both = m.channels.some((c) => c.channel === 'pos') && m.channels.some((c) => c.channel !== 'pos');
   const amounts = byDate(m.days);
   const done = [...amounts].filter(([d]) => d !== today);
   const avg = done.length ? done.reduce((s, [, v]) => s + v, 0) / done.length : 0;
@@ -87,6 +89,7 @@ export default function SalesPage() {
       <p className="text-label text-ink-2">{monthName(ym)} 매출</p>
       <div className="mt-1"><Won v={m.total.amount} /></div>
       <div className="mt-2"><Delta v={pct(m.total.amount, before.data?.total.amount ?? 0)} label={isNow ? `지난달 ${upto}일까지보다` : '지난달보다'} /></div>
+      {both && <SidePair sides={splitOf(m)} className="mt-6" />}
       <Rows
         className="mt-5"
         items={[
@@ -102,11 +105,11 @@ export default function SalesPage() {
   const channels = (
     <Card className="lg:col-span-2">
       <CardHeader
-        title="배달앱별 매출"
+        title={both ? '홀과 배달' : '배달앱별 매출'}
         sub={sums ? `${scope === 'day' ? dayName(day) : `${monthName(ym)} 전체`} ${man(sums.total.amount)}` : ' '}
         action={<Segmented value={scope} onChange={setScope} options={[{ value: 'day', label: day === today ? '오늘' : `${Number(day.slice(8))}일` }, { value: 'month', label: monthName(ym) }]} />}
       />
-      {sums ? <ChannelBars items={sums.channels} /> : <Skeleton className="h-40" />}
+      {sums ? both ? <Places data={sums} /> : <ChannelBars items={sums.channels} /> : <Skeleton className="h-40" />}
     </Card>
   );
   const menus = (
@@ -133,7 +136,7 @@ export default function SalesPage() {
           <Orders list={orders.data?.orders} now={day === today} />
         </Card>
         <Card>
-          <CardHeader title="입금되는 돈" sub={`${monthName(ym)} 주문 기준`} action={<MoreLink href="/settings/connections">연결 관리</MoreLink>} />
+          <CardHeader title="입금되는 돈" sub={`배달앱 ${monthName(ym)} 주문 기준`} action={<MoreLink href="/settings/connections">연결 관리</MoreLink>} />
           <Settle data={m} />
         </Card>
       </div>

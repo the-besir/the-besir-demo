@@ -1,4 +1,4 @@
-import { Badge, Check, ChevronDown, Coins, InboxIcon, MessageReply, Quote, Send, StarFilled, CalendarRange } from '@lite/ui';
+import { Check, ChevronDown, Coins, InboxIcon, MessageReply, Quote, Send, StarFilled, CalendarRange } from '@lite/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -22,7 +22,7 @@ import './intro.css';
 
 export const metadata: Metadata = {
   title: '더비서 라이트 · 리뷰 답글부터 인스타까지',
-  description: '네이버 · 배달앱 리뷰와 인스타 · 스레드 댓글에 더비서가 사장님 말투로 답글을 씁니다. 배달앱 매출도 한곳에서 보세요.',
+  description: '네이버 · 배달앱 리뷰와 인스타 · 스레드 댓글에 더비서가 사장님 말투로 답글을 씁니다. 홀과 배달 매출도 한곳에서 보세요.',
 };
 
 /** 문장 속 칩 */
@@ -50,17 +50,17 @@ function Feature({ id, title, body, tags, children }: { id?: string; title: Reac
 
 const STEPS = [
   ['가입하기', '카카오나 네이버 계정으로 카드 없이 가입하고, 결제하면 바로 쓸 수 있어요.'],
-  ['매장 연결', '스마트플레이스 아이디를 연결하면 관리 중인 매장이 모두 들어와요. 배달앱은 사장님 사이트 아이디로 연결해요.'],
+  ['매장 연결', '스마트플레이스 아이디를 연결하면 관리 중인 매장이 모두 들어와요. 배달앱과 포스는 사장님 사이트 아이디로 연결해요.'],
   ['말투 고르기', '네 가지 말투에서 고르고, 직접 쓴 답글을 2~3개 넣으면 더 비슷해져요.'],
 ] as const;
 
-const MORE: { name: string; body: string; soon?: boolean }[] = [
+const MORE: { name: string; body: string }[] = [
   { name: '불만 리뷰 알림', body: '별점 3점 이하이거나 부정적인 리뷰가 오면 휴대폰으로 바로 알려 드려요.' },
   { name: '저녁 요약', body: '매일 저녁 8시에 아직 답하지 못한 리뷰가 몇 개인지 알려 드려요.' },
   { name: '여러 매장', body: '매장이 여러 곳이어도 한 계정에서 골라 가며 볼 수 있어요.' },
   { name: '예약 올리기', body: '미리 만들어 둔 글을 정한 날짜와 시간에 올려요.' },
-  { name: '많이 팔린 메뉴', body: '배달앱 주문에서 많이 나간 메뉴를 순서대로 보여 드려요.' },
-  { name: '포스(POS) 매출', body: '홀 매출도 배달앱 매출과 함께 볼 수 있게 준비하고 있어요.', soon: true },
+  { name: '많이 팔린 메뉴', body: '홀과 배달앱 주문에서 많이 나간 메뉴를 순서대로 보여 드려요.' },
+  { name: '포스(POS) 매출', body: '포스를 연결하면 홀 매출이 배달 매출 옆에 같이 나와요.' },
 ];
 
 const FAQ = [
@@ -142,9 +142,9 @@ export default function IntroPage() {
 
         <section id="sales" className="scroll-mt-16">
           <Feature
-            title={<>배달앱 매출을<br /><Chip start tone="bg-ok-soft text-ok"><Coins />한 달력</Chip>에 모아요</>}
-            body="앱마다 따로 보던 매출을 더비서가 더해 둡니다. 어느 날, 어느 앱에서 많이 팔렸는지 바로 보여요."
-            tags={['10분마다 새 주문', '지난 3년치까지', '수수료 · 배달비']}
+            title={<>홀과 배달 매출을<br /><Chip start tone="bg-ok-soft text-ok"><Coins />한 달력</Chip>에 모아요</>}
+            body="따로 보던 홀과 배달앱 매출을 더비서가 더해 둡니다. 어느 날, 어디서 많이 팔렸는지 바로 보여요."
+            tags={['10분마다 새 주문', '배달앱은 지난 3년치까지', '수수료 · 배달비']}
           >
             <SalesDemo />
           </Feature>
@@ -184,7 +184,7 @@ export default function IntroPage() {
           <ul className="mt-10 border-t border-line-strong sm:mt-16">
             {MORE.map((m) => (
               <li key={m.name} className="grid gap-x-8 gap-y-2 border-b border-line py-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-baseline">
-                <h3 className="flex items-center gap-2 text-xl">{m.name}{m.soon && <Badge>곧 열려요</Badge>}</h3>
+                <h3 className="text-xl">{m.name}</h3>
                 <p className="max-w-[640px] text-base font-normal text-ink-2">{m.body}</p>
               </li>
             ))}
