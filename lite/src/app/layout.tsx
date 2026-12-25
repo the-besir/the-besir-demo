@@ -5,7 +5,10 @@ import { THEME_BOOT } from '@/lib/theme';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://the-besir-demo.vercel.app'),
   title: '더비서 라이트',
+  openGraph: { siteName: '더비서 라이트', locale: 'ko_KR', type: 'website' },
+  twitter: { card: 'summary_large_image' },
   description: '네이버 · 인스타 · 스레드 리뷰와 댓글, 더비서가 답하고 사장님은 확인만',
   appleWebApp: { capable: true, title: '더비서 라이트', statusBarStyle: 'default' },
 };

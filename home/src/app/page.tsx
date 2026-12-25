@@ -11,7 +11,7 @@ export default function Home() {
       <header className="nav-head">
         <span className="nav-word">더비서</span>
         <span className="nav-chip">DEMO</span>
-        <span className="nav-tag">프랜차이즈 브랜드의 24시간 AI 비서</span>
+        <span className="nav-tag">프랜차이즈 브랜드의 24시간 비서</span>
       </header>
 
       <section className="nav-hero">
