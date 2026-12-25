@@ -31,7 +31,7 @@ export default function StoreInfoPage() {
         <Field label="매장 이름">
           <Input value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <FieldGroup label="업종" hint="AI 가 리뷰 주제를 나눌 때 써요">
+        <FieldGroup label="업종" hint="리뷰 주제를 나눌 때 써요">
           <div className="flex flex-wrap gap-2">
             {(Object.keys(INDUSTRY_LABEL) as Industry[]).map((k) => (
               <Chip key={k} active={industry === k} onClick={() => setIndustry(k)}>

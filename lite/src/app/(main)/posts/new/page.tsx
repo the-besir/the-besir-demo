@@ -140,7 +140,7 @@ function Composer() {
       if (r.status === 'done' && r.result) {
         setDrafts(r.result);
         choose(r.result, 0);
-      } else toast('AI 가 바빠요. 준비되면 알림으로 알려 드릴게요');
+      } else toast('글이 밀려 있어요. 준비되면 알림으로 알려 드릴게요');
     } catch (e) {
       toast((e as Error).message, { tone: 'bad' });
     } finally {
@@ -210,7 +210,7 @@ function Composer() {
 
   return (
     <div>
-      <PageHeader title="AI 게시글 만들기" sub="사진과 한 줄 메모면 AI 가 글을 3가지로 써요" back="/posts" />
+      <PageHeader title="게시글 만들기" sub="사진과 한 줄 메모면 더비서가 글을 3가지로 써요" back="/posts" />
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
         <div className="flex min-w-0 flex-col lg:gap-5">
           <Step n={1} title="사진 · 영상" done={media.length > 0}>
@@ -331,7 +331,7 @@ function Composer() {
           <Step n={6} title="글" done={caption.trim().length > 0}>
             {!drafts && !writing && (
               <Button block size="lg" variant="dark" onClick={write} disabled={!canWrite}>
-                <Sparkles className="size-5" /> AI 로 글 3개 만들기
+                <Sparkles className="size-5" /> 글 3개 만들기
               </Button>
             )}
             {writing && (

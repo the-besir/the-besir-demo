@@ -26,6 +26,8 @@ import type {
   PostMediaInput,
   PostTemplate,
   ProfileInput,
+  SalesOrder,
+  SalesRange,
   Store,
   Subscription,
   ToneTemplate,
@@ -63,6 +65,9 @@ export interface Api {
   updateStore(id: string, v: Partial<Store>): Promise<Store>;
   home(storeId: string): Promise<HomeSummary>;
   analytics(storeId: string, days: number): Promise<Analytics>;
+  /** 배달앱 매출. from · to 는 YYYY-MM-DD */
+  sales(storeId: string, from: string, to: string): Promise<SalesRange>;
+  salesOrders(storeId: string, date: string): Promise<{ orders: SalesOrder[] }>;
   inbox(storeId: string, q: InboxQuery): Promise<{ items: InboxItem[]; counts: InboxCounts }>;
   reply(itemId: string, body: string): Promise<InboxItem>;
   redraft(itemId: string, hint?: string): Promise<AiJobState>;
@@ -140,6 +145,8 @@ const serverApi: Api = {
   updateStore: (id, v) => call('PATCH', `/stores/${id}`, v),
   home: (id) => call('GET', `/stores/${id}/home`),
   analytics: (id, days) => call('GET', `/stores/${id}/analytics${qs({ days })}`),
+  sales: (id, from, to) => call('GET', `/stores/${id}/sales${qs({ from, to })}`),
+  salesOrders: (id, date) => call('GET', `/stores/${id}/sales/orders${qs({ date })}`),
   inbox: (id, q) => call('GET', `/stores/${id}/inbox${qs({ ...q })}`),
   reply: (itemId, body) => call('POST', `/inbox/${itemId}/reply`, { body }),
   redraft: (itemId, hint) => call('POST', `/inbox/${itemId}/redraft`, { hint }),

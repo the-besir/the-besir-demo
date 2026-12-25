@@ -1,7 +1,7 @@
 'use client';
 
 /** 첫 화면의 제품 화면: 홈에서 '긍정 리뷰 한 번에' 가 끝나면서 답할 개수가 줄어든다 */
-import { Badge, BellRing, ChannelIcon, ChevronRight, cn, Check, Heart, HomeIcon, ImageIcon, ImagePlus, IconTile, ChartIcon, MessageCircle, MessageReply, Sparkles, Sparkline, Star, Stars } from '@lite/ui';
+import { Badge, BellRing, ChannelIcon, ChevronRight, cn, Check, Heart, HomeIcon, ImageIcon, ImagePlus, IconTile, ChartIcon, ChevronDown, Coins, Settings, MessageCircle, MessageReply, Sparkles, StatTile, Star, Stars } from '@lite/ui';
 import Image from 'next/image';
 import kukbap from '@/app/intro/img/dish-0.webp';
 import { Logo } from '@/components/logo';
@@ -11,26 +11,28 @@ import { Btn, STORE } from './parts';
 // 0 처음 · 1 등록 누름 · 2 등록 중 · 3 끝
 const TIMES = [2200, 500, 1500, 4600];
 const NAV = [
-  ['홈', HomeIcon], ['리뷰함', Star], ['댓글함', MessageCircle], ['게시물', ImageIcon], ['분석', ChartIcon],
+  ['홈', HomeIcon], ['리뷰함', Star], ['댓글함', MessageCircle], ['게시물', ImageIcon], ['매출', Coins], ['분석', ChartIcon], ['설정', Settings],
 ] as const;
-const WEEK = [4, 6, 2, 7, 5, 8, 6];
 
 const FIRST = [
-  ['맛집탐방러', 2, '고기는 맛있는데 주문하고 40분 넘게 기다렸어요.'],
-  ['깔끔쟁이', 3, '음식은 괜찮았는데 테이블이 좀 끈적였어요.'],
+  ['naver', '맛집탐방러', 2, '고기는 맛있는데 주문하고 40분 넘게 기다렸어요.'],
+  ['cpe', '집콕러', 2, '맛은 있는데 계란말이가 빠져서 왔어요.'],
 ] as const;
 
-function Side() {
+function Side({ step }: { step: number }) {
+  const count: Record<string, number> = { 리뷰함: step === 3 ? 3 : 5, 댓글함: 2 };
   return (
     <div className="hidden w-52 shrink-0 flex-col p-5 lg:flex">
       <Logo size={24} />
-      <div className="mt-5 rounded-2xl bg-block px-4 py-3">
+      <div className="mt-5 flex items-center justify-between rounded-2xl bg-block px-4 py-3">
         <p className="text-label font-semibold">{STORE}</p>
+        <ChevronDown className="size-4 text-ink-2" />
       </div>
       <ul className="mt-4 flex flex-col gap-1">
         {NAV.map(([n, I], i) => (
           <li key={n} className={cn('flex h-10 items-center gap-3 rounded-xl px-3 text-sm', i === 0 ? 'bg-muted font-semibold' : 'font-medium')}>
             <I className="size-5" /> {n}
+            {count[n] && <span className="ml-auto flex h-5 min-w-6 items-center justify-center rounded-full bg-brand-soft px-2 text-xs font-semibold text-brand-ink tabular">{count[n]}</span>}
           </li>
         ))}
       </ul>
@@ -74,10 +76,10 @@ function Total({ step }: { step: number }) {
         <span className="text-lg">개</span>
       </p>
       <dl className="mt-3 text-sm">
-        {[['리뷰', n - 2], ['댓글', 2]].map(([k, v]) => (
+        {[['리뷰', n - 2], ['댓글', 2], ['그중 불만', 2]].map(([k, v]) => (
           <div key={k} className="flex justify-between border-t border-line py-2">
             <dt className="text-ink-2">{k}</dt>
-            <dd className="font-semibold tabular">{v}개</dd>
+            <dd className={cn('font-semibold tabular', k === '그중 불만' && 'text-bad')}>{v}개</dd>
           </div>
         ))}
       </dl>
@@ -92,7 +94,7 @@ export function HeroWindow({ className }: { className?: string }) {
   return (
     <div ref={ref} role="img" aria-label={LABEL} className={cn('in-window min-h-svh overflow-hidden', className)}>
       <div aria-hidden className="flex">
-        <Side />
+        <Side step={step} />
         <div className="min-w-0 flex-1 p-5 sm:p-8">
           <p className="text-2xl">좋은 아침이에요, 사장님</p>
           <div className="lt-box mt-5 grid gap-6 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-8 sm:p-6">
@@ -102,24 +104,17 @@ export function HeroWindow({ className }: { className?: string }) {
               <Todos step={step} />
             </div>
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]">
-            <Stat label="별점" value="4.58" trend={[4.4, 4.45, 4.42, 4.5, 4.52, 4.58]} />
-            <Stat label="새 리뷰" value="38" trend={[4, 6, 2, 7, 5, 8, 6]} />
-            <div className="hidden flex-col rounded-2xl bg-block p-5 sm:flex">
-              <p className="text-label text-ink-2">이번 주 리뷰</p>
-              <div className="mt-2 flex min-h-20 flex-1 items-end gap-3">
-                {WEEK.map((v, i) => (
-                  <span key={i} className="flex-1 rounded-t-[4px]" style={{ height: v * 10, background: i === 6 ? 'var(--c-viz-1)' : 'var(--c-viz-1-soft)' }} />
-                ))}
-              </div>
-            </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)]">
+            <StatTile label="어제 매출" value="76" unit="만원" delta={10.2} deltaUnit="%" />
+            <StatTile label="별점" value="4.58" delta={0.06} trend={[4.4, 4.45, 4.42, 4.5, 4.52, 4.58]} />
+            <StatTile label="새 리뷰" value="32" unit="개" delta={6} trend={[3, 5, 2, 6, 4, 7, 5]} />
           </div>
           <div className="mt-3 rounded-2xl bg-block p-5">
             <p className="text-lg">먼저 답하면 좋은 리뷰</p>
             <ul className="mt-2">
-              {FIRST.map(([n, star, t]) => (
+              {FIRST.map(([ch, n, star, t]) => (
                 <li key={n} className="flex items-start gap-3 border-t border-line py-4 first:border-0">
-                  <ChannelIcon channel="naver" size={24} />
+                  <ChannelIcon channel={ch} size={24} />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 text-sm font-semibold">{n} <Stars value={star} size={14} /></p>
                     <p className="mt-1 text-sm">{t}</p>
@@ -131,16 +126,6 @@ export function HeroWindow({ className }: { className?: string }) {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value, trend }: { label: string; value: string; trend: number[] }) {
-  return (
-    <div className="rounded-2xl bg-block p-5">
-      <p className="text-label text-ink-2">{label}</p>
-      <p className="mt-1 text-3xl tabular">{value}</p>
-      <Sparkline className="mt-2" data={trend} />
     </div>
   );
 }
@@ -167,12 +152,12 @@ export function HeroFloats() {
       </Float>
       <Float late className="top-[min(296px,calc(100svh-484px))] -left-4 w-[280px] xl:-left-14 min-[1440px]:-left-24">
         <p className="flex items-center gap-2 text-label font-semibold">
-          <ChannelIcon channel="naver" size={20} /> <Stars value={5} size={14} />
+          <ChannelIcon channel="bm" size={20} /> <Stars value={5} size={14} />
         </p>
-        <p className="mt-2 text-sm">된장찌개가 진짜 집밥 맛이에요!</p>
+        <p className="mt-2 text-sm">국물이 하나도 안 새고 왔어요!</p>
         <div className="mt-3 rounded-xl bg-brand-soft p-3">
-          <p className="flex items-center gap-1 text-label font-semibold text-brand-ink"><Sparkles className="size-4" /> AI 답글</p>
-          <p className="mt-1 text-sm">매일 아침 직접 만들어요. 또 뵐게요 😊</p>
+          <p className="flex items-center gap-1 text-label font-semibold text-brand-ink"><Sparkles className="size-4" /> 더비서 답글</p>
+          <p className="mt-1 text-sm">두 번 싸서 보내고 있어요. 또 뵐게요 😊</p>
         </div>
       </Float>
       <Float late className="top-[min(340px,calc(100svh-524px))] -right-4 w-[232px] xl:-right-14 min-[1440px]:-right-32">

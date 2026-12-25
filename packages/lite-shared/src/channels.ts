@@ -1,6 +1,6 @@
 /** 연결 채널. 처리 주체(via)는 docs/PLAN.md 7.1 */
 
-export type ChannelKey = 'naver' | 'ig' | 'th' | 'bm' | 'cpe' | 'ygy' | 'ddg' | 'pos';
+export type ChannelKey = 'naver' | 'ig' | 'th' | 'bm' | 'cpe' | 'ygy' | 'bdtg' | 'ddg' | 'pos';
 
 /** 리뷰 · 댓글이 들어오는 채널 (pos 제외) */
 export type InboxChannel = Exclude<ChannelKey, 'pos'>;
@@ -28,9 +28,14 @@ export const CHANNELS: Record<ChannelKey, ChannelMeta> = {
   bm: { key: 'bm', label: '배달의민족', short: '배민', color: '#2AC1BC', via: 'mac', phase: 2, auth: 'password', reply: { min: 1, max: 1000 } },
   cpe: { key: 'cpe', label: '쿠팡이츠', short: '쿠팡이츠', color: '#00A5F0', via: 'mac', phase: 2, auth: 'password', reply: { min: 1, max: 1000 } },
   ygy: { key: 'ygy', label: '요기요', short: '요기요', color: '#FA0050', via: 'mac', phase: 2, auth: 'password', reply: { min: 1, max: 1000 } },
+  bdtg: { key: 'bdtg', label: '배달특급', short: '배달특급', color: '#5B2EFF', via: 'mac', phase: 2, auth: 'password', reply: { min: 1, max: 1000 } },
   ddg: { key: 'ddg', label: '땡겨요', short: '땡겨요', color: '#FF6B00', via: 'mac', phase: 2, auth: 'password', reply: { min: 1, max: 1000 } },
   pos: { key: 'pos', label: 'POS 매출', short: 'POS', color: '#6366F1', via: 'mac', phase: 3, auth: 'password' },
 };
+
+/** 주문 · 매출을 가져올 수 있는 배달앱 (원본 packages/shared 와 같은 목록) */
+export const DELIVERY_SALES: ChannelKey[] = ['bm', 'cpe', 'ygy', 'bdtg'];
+export const hasDeliverySales = (ch: string) => (DELIVERY_SALES as string[]).includes(ch);
 
 export const CHANNEL_KEYS = Object.keys(CHANNELS) as ChannelKey[];
 

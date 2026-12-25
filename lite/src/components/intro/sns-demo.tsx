@@ -1,7 +1,7 @@
 'use client';
 
 /** 게시글 만들기 · 댓글 답하기 장면 */
-import { Badge, Bookmark, ChannelIcon, cn, Heart, MessageCircle, MessageReply, Send, Sparkles } from '@lite/ui';
+import { Bookmark, ChannelIcon, Check, cn, Heart, MessageCircle, Send, Sparkles } from '@lite/ui';
 import Image from 'next/image';
 import kukbap from '@/app/intro/img/dish-0.webp';
 import soondae from '@/app/intro/img/dish-2.webp';
@@ -24,7 +24,7 @@ export function PostDemo() {
   const picked = step >= 4;
   const up = step === 5;
   return (
-    <div ref={ref} role="img" aria-label="사진과 한 줄 메모로 AI가 글 세 가지를 쓰고, 고른 글이 인스타그램에 올라가는 화면" className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
+    <div ref={ref} role="img" aria-label="사진과 한 줄 메모로 더비서가 글 세 가지를 쓰고, 고른 글이 인스타그램에 올라가는 화면" className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-16">
       <div aria-hidden className="in-window p-3 sm:p-4">
         <div className="rounded-[20px] bg-block p-5 sm:p-8">
           <div className="flex gap-4">
@@ -35,12 +35,13 @@ export function PostDemo() {
             </div>
           </div>
           <p className="mt-6 flex items-center gap-1 text-label font-semibold">
-            <Sparkles className="size-4 text-brand-mark" /> {step === 2 ? 'AI가 쓰고 있어요' : 'AI가 쓴 글 3가지'}
+            <Sparkles className="size-4 text-brand-mark" /> {step === 2 ? '더비서가 쓰고 있어요' : '더비서가 쓴 글 3가지'}
           </p>
           <ul className="mt-3 flex flex-col gap-2">
             {TEXTS.map(([n, t], i) => (
-              <li key={n} className={cn('rounded-2xl bg-card p-4 transition-shadow duration-300 ring-inset', picked && i === 0 && 'ring-2 ring-brand-mark')}>
-                <p className="text-label text-ink-2">{n}</p>
+              <li key={n} className={cn('relative rounded-2xl bg-card p-4 transition-shadow duration-300 ring-inset', picked && i === 0 && 'ring-2 ring-brand-mark')}>
+                {picked && i === 0 && <span className="in-pop absolute top-3 right-3 flex size-5 items-center justify-center rounded-full bg-brand text-brand-on"><Check className="size-3" /></span>}
+                <p className="text-label font-semibold">{n}</p>
                 <div className="relative mt-1 text-sm">
                   <p className={cn(ready ? 'in-pop' : 'invisible')}>{t}</p>
                   {!ready && <span className={cn('absolute inset-x-0 top-1 h-4 rounded-lg bg-muted', step === 2 && 'animate-pulse')} />}
@@ -51,7 +52,7 @@ export function PostDemo() {
           <div className="mt-5 flex h-10 items-center gap-3">
             {up ? <Done>인스타그램에 올렸어요</Done> : (
               <>
-                <Btn tone={picked ? 'dark' : 'off'}>지금 올리기</Btn>
+                <Btn tone={picked ? 'brand' : 'off'}>지금 올리기</Btn>
                 <Btn tone={picked ? 'gray' : 'off'}>예약하기</Btn>
               </>
             )}
@@ -105,11 +106,12 @@ export function CommentDemo() {
               <li key={t.who} className="flex gap-3">
                 <ChannelIcon channel={t.ch} size={32} />
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 text-label font-semibold">{t.who} {on && <Badge tone="brand" className="in-pop">답글 준비됨</Badge>}</p>
+                  <p className="text-label font-semibold">{t.who}</p>
                   <p className="mt-1 text-base font-normal">{t.q}</p>
-                  <p className={cn('mt-3 flex gap-2 rounded-2xl bg-card p-4 text-sm', on ? 'in-pop' : 'invisible')}>
-                    <MessageReply className="mt-px size-5 shrink-0 text-brand-mark" /> {t.a}
-                  </p>
+                  <div className={cn('mt-3 rounded-2xl bg-card p-4', on ? 'in-pop' : 'invisible')}>
+                    <p className="flex items-center gap-1 text-label font-semibold"><Sparkles className="size-4 text-brand-mark" /> 더비서 답글</p>
+                    <p className="mt-1 text-sm">{t.a}</p>
+                  </div>
                 </div>
               </li>
             );

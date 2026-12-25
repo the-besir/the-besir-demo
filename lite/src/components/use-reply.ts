@@ -47,7 +47,7 @@ export function useReply(item: InboxItem, onDone?: () => void) {
     setSending(true);
     try {
       await api.reply(item.id, text.trim());
-      toast(CHANNELS[item.channel].via === 'mac' ? '등록을 맡겼어요. 1~2분 안에 네이버에 올라가요' : '답글을 등록했어요', { tone: 'ok' });
+      toast(CHANNELS[item.channel].via === 'mac' ? `등록을 맡겼어요. 1~2분 안에 ${CHANNELS[item.channel].short}에 올라가요` : '답글을 등록했어요', { tone: 'ok' });
       invalidate(`inbox:${item.storeId}`);
       invalidate(`home:${item.storeId}`);
       onDone?.();
@@ -71,7 +71,7 @@ export function useReply(item: InboxItem, onDone?: () => void) {
         invalidate(`inbox:${item.storeId}`);
         return true;
       }
-      toast('AI 가 바빠요. 준비되면 알려 드릴게요');
+      toast('답글이 밀려 있어요. 준비되면 알려 드릴게요');
     } catch (e) {
       toast((e as Error).message, { tone: 'bad' });
     } finally {

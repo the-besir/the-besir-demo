@@ -32,7 +32,7 @@ export default function SettingsPage() {
 
         <SettingsGroup title={store?.name}>
           <SettingsRow href="/settings/connections" icon={<LinkIcon className="size-5" />} title="채널 연결" detail={linked.length ? `${linked.join(' · ')} 연결됨` : '네이버 · 인스타 · 스레드'} />
-          <SettingsRow href="/settings/tone" icon={<Quote className="size-5" />} title="답글 말투 · 자동 답글" detail="AI 가 사장님처럼 쓰게" />
+          <SettingsRow href="/settings/tone" icon={<Quote className="size-5" />} title="답글 말투 · 자동 답글" detail="더비서가 사장님처럼 쓰게" />
           <SettingsRow href="/settings/store" icon={<StoreIcon className="size-5" />} title="매장 정보" detail={store?.address} />
         </SettingsGroup>
 

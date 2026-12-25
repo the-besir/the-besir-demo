@@ -12,9 +12,9 @@ import { useBridge } from '@/lib/bridge';
 
 const FEATURES: { label: string; get: (k: PlanKey) => string | boolean }[] = [
   { label: '매장', get: (k) => (PLANS[k].stores == null ? '무제한' : `${PLANS[k].stores}개`) },
-  { label: 'AI 답글 초안', get: (k) => (PLANS[k].aiReplies == null ? '무제한' : `월 ${PLANS[k].aiReplies}개`) },
+  { label: '답글 초안', get: (k) => (PLANS[k].aiReplies == null ? '무제한' : `월 ${PLANS[k].aiReplies}개`) },
   { label: '인스타 · 스레드', get: (k) => PLANS[k].sns },
-  { label: 'AI 게시글', get: (k) => (PLANS[k].aiPosts === 0 ? false : PLANS[k].aiPosts == null ? '무제한' : `월 ${PLANS[k].aiPosts}개`) },
+  { label: '게시글 초안', get: (k) => (PLANS[k].aiPosts === 0 ? false : PLANS[k].aiPosts == null ? '무제한' : `월 ${PLANS[k].aiPosts}개`) },
   { label: '불만 리뷰 알림', get: (k) => PLANS[k].badReviewAlert },
   { label: '자동 답글', get: (k) => PLANS[k].autoReply },
   { label: '배달앱 리뷰', get: (k) => PLANS[k].delivery },
@@ -52,8 +52,8 @@ export default function PlanPage() {
             : '요금제를 결제하면 리뷰 답글 · 게시글 · 채널 연결을 바로 쓸 수 있어요.'}
         </p>
         {sub.plan !== 'free' && <div className="mt-5 grid gap-x-10 gap-y-4 sm:grid-cols-3">
-          <Usage label="AI 답글" used={sub.usage.aiReplies} max={cur.aiReplies} />
-          <Usage label="AI 게시글" used={sub.usage.aiPosts} max={cur.aiPosts} />
+          <Usage label="답글 초안" used={sub.usage.aiReplies} max={cur.aiReplies} />
+          <Usage label="게시글 초안" used={sub.usage.aiPosts} max={cur.aiPosts} />
           <Usage label="매장" used={sub.usage.stores} max={cur.stores} />
         </div>}
         {sub.card && (

@@ -10,7 +10,7 @@ import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
 import { invalidate, useQuery } from '@/lib/query';
 
-/** 리뷰함(네이버 리뷰) · 댓글함(인스타 · 스레드 댓글). 답 안 한 것이 먼저 보인다 */
+/** 리뷰함(네이버 · 배달앱 리뷰) · 댓글함(인스타 · 스레드 댓글). 답 안 한 것이 먼저 보인다 */
 export function InboxView({ kind }: { kind: 'review' | 'comment' }) {
   return (
     <Suspense>
@@ -19,7 +19,7 @@ export function InboxView({ kind }: { kind: 'review' | 'comment' }) {
   );
 }
 
-const KIND_CHANNELS: Record<'review' | 'comment', InboxChannel[]> = { review: ['naver'], comment: ['ig', 'th'] };
+const KIND_CHANNELS: Record<'review' | 'comment', InboxChannel[]> = { review: ['naver', 'bm', 'cpe', 'ygy', 'bdtg', 'ddg'], comment: ['ig', 'th'] };
 
 /** 거르기 칩: 다시 누르면 풀린다 */
 const SENT: { value: Sentiment; label: string }[] = [
@@ -76,7 +76,7 @@ function Inbox({ kind }: { kind: 'review' | 'comment' }) {
     const have = (Object.keys(counts?.byChannel ?? {}) as InboxChannel[]).filter((c) => (kind === 'comment') === (CHANNELS[c].auth === 'oauth'));
     // 댓글함은 인스타 · 스레드를 늘 같이 보여 준다 (한쪽에 아직 댓글이 없어도)
     if (kind === 'comment') return KIND_CHANNELS.comment;
-    return have.length ? have : KIND_CHANNELS[kind];
+    return KIND_CHANNELS.review.filter((c) => have.includes(c));
   }, [counts, kind]);
   const bulkable = base?.filter((i) => i.reply.status === 'ready' && i.ai.sentiment === 'pos' && i.drafts.length > 0) ?? [];
 
@@ -111,7 +111,7 @@ function Inbox({ kind }: { kind: 'review' | 'comment' }) {
       sub={
         status === 'todo'
           ? kind === 'review'
-            ? '새 리뷰가 오면 AI 가 사장님 말투로 답글을 써 둘게요.'
+            ? '새 리뷰가 오면 더비서가 사장님 말투로 답글을 써 둘게요.'
             : '인스타 · 스레드 게시물에 달린 댓글이 여기에 모여요.'
           : '거르기를 바꿔 보세요.'
       }

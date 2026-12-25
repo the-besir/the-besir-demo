@@ -55,7 +55,7 @@ export default function PostsPage() {
         action={
           <div className="hidden lg:block">
             <Button onClick={() => router.push('/posts/new')}>
-              <Sparkles className="size-5" /> AI 게시글 만들기
+              <Sparkles className="size-5" /> 게시글 만들기
             </Button>
           </div>
         }
@@ -64,9 +64,9 @@ export default function PostsPage() {
       {/* 휴대폰: 만들기 안내 + 버튼 한 덩어리 */}
       <div className="lt-box mb-5 lg:hidden">
         <p className="text-lg font-semibold">사진 한 장이면 충분해요</p>
-        <p className="mt-1 text-sm text-ink-2">AI 가 글과 해시태그를 3가지로 써 드려요</p>
+        <p className="mt-1 text-sm text-ink-2">더비서가 글과 해시태그를 3가지로 써 드려요</p>
         <Button size="lg" block className="mt-4" onClick={() => router.push('/posts/new')}>
-          <Sparkles className="size-5" /> AI 게시글 만들기
+          <Sparkles className="size-5" /> 게시글 만들기
         </Button>
       </div>
 

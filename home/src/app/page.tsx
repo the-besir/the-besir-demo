@@ -37,7 +37,7 @@ export default function Home() {
       <div className="nav-brand nav-lite">
         <span className="nav-lite-mark">LITE</span>
         <span>
-          <b>더비서 라이트</b> · 개인 매장 사장님용 · 네이버 리뷰 · 인스타 · 스레드 답글과 게시글을 AI 가
+          <b>더비서 라이트</b> · 개인 매장 사장님용 · 네이버 · 배달앱 리뷰와 인스타 · 스레드 답글, 게시글을 더비서가
         </span>
       </div>
 

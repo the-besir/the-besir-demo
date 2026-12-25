@@ -11,7 +11,7 @@ import type { Reply } from './use-reply';
 export function DraftTabs({ r }: { r: Reply }) {
   if (r.waiting || r.drafts.length < 2) return null;
   return (
-    <div role="tablist" aria-label="AI 초안" className="flex gap-1">
+    <div role="tablist" aria-label="답글 초안" className="flex gap-1">
       {r.drafts.map((_, i) => (
         <button
           key={i}
@@ -35,7 +35,7 @@ export function DraftTabs({ r }: { r: Reply }) {
 export function ReplyTitle({ r }: { r: Reply }) {
   return (
     <h3 className="flex min-w-0 items-center gap-1 text-label font-semibold">
-      <Sparkles className="size-4 text-brand-mark" /> {r.edited ? '고친 답글' : 'AI 답글'}
+      <Sparkles className="size-4 text-brand-mark" /> {r.edited ? '고친 답글' : '더비서 답글'}
     </h3>
   );
 }
@@ -46,7 +46,7 @@ export function Writing({ className }: { className?: string }) {
       <div className="h-3 w-11/12 animate-pulse rounded-lg bg-hover" />
       <div className="h-3 w-4/5 animate-pulse rounded-lg bg-hover" />
       <div className="h-3 w-1/2 animate-pulse rounded-lg bg-hover" />
-      <p className="mt-1 text-xs text-ink-2">AI 가 사장님 말투로 쓰고 있어요</p>
+      <p className="mt-1 text-xs text-ink-2">더비서가 사장님 말투로 쓰고 있어요</p>
     </div>
   );
 }

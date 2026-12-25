@@ -5,6 +5,8 @@
  * 맥미니 · AI 처리 시간을 흉내 내려고 몇 초씩 늦게 바뀐다.
  */
 import {
+  CHANNELS,
+  DELIVERY_SALES,
   PLANS,
   type ConsentKind,
   type ConsentState,
@@ -19,6 +21,9 @@ import {
   type Payment,
   type Post,
   type PostTemplate,
+  type SalesDay,
+  type SalesOrder,
+  type SalesSum,
   type Sentiment,
   type ToneTemplate,
   type Store,
@@ -63,11 +68,15 @@ const S1: Seed[] = [
   ['ig', 'foodie.seoul', null, '여기 웨이팅 몇 시쯤 덜해요?? 주말에 가보려구요 🙏', 'neu', ['대기'], 3, false, { post: { caption: '오늘의 정식 🍚 제육 + 된장찌개', thumb: IMG('jeyuk', 200, 200), url: null } }],
   ['naver', '퇴근길한끼', 5, '혼밥하기 좋은 분위기! 1인 세트 구성 너무 좋고 사장님이 너무 친절하세요.', 'pos', ['분위기', '메뉴', '친절'], 20, false, { tags: ['혼밥', '저녁 식사'], visitCount: 2 }],
   ['th', 'mapo.eats', null, '온기식당 김치찌개 진짜 미쳤다… 돼지고기 듬뿍', 'pos', ['맛', '양'], 26, false, { post: { caption: '비 오는 날엔 김치찌개 ☔️', thumb: null, url: null } }],
+  ['bm', '연남야식단', 5, '김치찌개 국물이 하나도 안 새고 뜨끈하게 왔어요. 고기도 넉넉해서 둘이 먹고 남았습니다!', 'pos', ['맛', '양', '포장'], 1, false, { tags: ['돼지고기 김치찌개', '계란말이'], visitCount: 4 }],
+  ['cpe', '집콕러', 2, '맛은 있는데 계란말이가 빠져서 왔어요. 요청사항도 못 보신 것 같아요.', 'neg', ['누락'], 7, false, { tags: ['제육볶음 정식', '계란말이'], visitCount: 1 }],
+  ['ygy', '배고픈오후', 4, '제육이 불향 나고 맛있어요. 밥이 조금만 더 많으면 좋겠어요.', 'mix', ['맛', '양'], 13, false, { tags: ['제육볶음 정식'], visitCount: 2 }],
   ['naver', '깔끔쟁이', 3, '음식은 괜찮았는데 테이블이 좀 끈적였어요. 청소 신경 써주세요.', 'neg', ['청결', '맛'], 30, false, { tags: ['가족'], visitCount: 1 }],
   ['naver', '고기러버', 5, '삼겹살 두께 실화인가요? 직원분이 직접 구워주셔서 편했어요. 된장찌개 서비스 감동 ㅠㅠ', 'pos', ['맛', '친절', '양'], 50, true, { tags: ['회식', '저녁 식사'], visitCount: 1, photos: [IMG('samgyup'), IMG('samgyup2')] }],
   ['ig', 'yoon_daily', null, '사장님 여기 주차 가능한가요?', 'neu', ['주차'], 54, true, { post: { caption: '새 메뉴 출시! 🔥 직화 불고기', thumb: IMG('bulgogi', 200, 200), url: null } }],
   ['naver', '점심원정대', 4, '가성비 최고. 단체로 가도 자리 잘 잡아주세요. 다만 주차가 어려워요.', 'mix', ['가격', '주차'], 72, true, { tags: ['회식'], visitCount: 4 }],
   ['naver', 'minsu88', 1, '예약했는데 자리가 없다고 30분 기다리라고 하셨어요. 사과도 제대로 못 받았습니다.', 'neg', ['대기', '친절'], 96, true, { tags: ['예약'], visitCount: 1 }],
+  ['bm', '성산동김씨', 5, '비 오는 날마다 시켜 먹어요. 된장찌개는 여기가 제일이에요.', 'pos', ['맛', '재방문'], 78, true, { tags: ['된장찌개', '공깃밥'], visitCount: 11 }],
   ['naver', '집밥그리움', 5, '엄마가 해준 밥 같아요. 계란말이 꼭 드세요!!', 'pos', ['맛', '메뉴'], 120, true, { tags: ['점심'], visitCount: 5 }],
 ];
 
@@ -105,6 +114,7 @@ function build(storeId: string, seeds: Seed[]): InboxItem[] {
 }
 
 function noteFor(topics: string[]) {
+  if (topics.includes('누락')) return '메뉴 누락';
   if (topics.includes('대기')) return '대기 시간 · 응대 불만';
   if (topics.includes('청결')) return '테이블 청결 불만';
   if (topics.includes('양')) return '양이 줄었다는 의견';
@@ -121,6 +131,12 @@ function draftsFor(author: string, s: Sentiment, topics: string[], ch: InboxItem
     return ['감사합니다 🙏 오늘도 든든하게 준비해 둘게요!', '좋아해 주셔서 너무 기뻐요! 또 놀러 오세요 🔥', '이런 말씀에 힘이 납니다 😊 감사해요!'];
   }
   if (s === 'neg') {
+    if (topics.includes('누락'))
+      return [
+        `${name}님, 주문하신 계란말이가 빠져서 정말 죄송합니다. 포장할 때 주문서를 한 번 더 맞춰 보도록 바꿨어요. 가게로 연락 주시면 빠진 메뉴는 바로 챙겨 드리겠습니다.`,
+        `기다리신 메뉴가 빠져 속상하셨을 것 같아요. 죄송합니다. 요청사항까지 꼼꼼히 확인하고 보내 드리겠습니다.`,
+        `확인이 부족했습니다. 죄송합니다. 다음 주문 때는 빠짐없이 정성껏 준비하겠습니다.`,
+      ];
     if (topics.includes('대기'))
       return [
         `${name}님, 오래 기다리시게 해서 정말 죄송합니다. 저녁 피크 시간에 주문이 몰려 조리가 늦어졌어요. 이번 주부터 저녁 시간대 홀 직원을 한 명 더 두기로 했습니다. 다음 방문 때는 더 빠르고 편하게 모시겠습니다.`,
@@ -176,20 +192,56 @@ const posts: Post[] = ([
   },
 ] as Omit<Post, 'templateId'>[]).map((p) => ({ ...p, templateId: null }));
 
+/* ───────── 매출 (배달앱) ───────── */
+
+const hasSales = (ch: ChannelKey) => DELIVERY_SALES.includes(ch);
+const ymd = (t: number) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const BASE: Partial<Record<ChannelKey, number>> = { bm: 412_000, cpe: 296_000, ygy: 94_000, bdtg: 58_000 };
+/** 요일마다 다른 매출 (일 ~ 토) */
+const DOW = [1.34, 0.82, 0.86, 0.92, 0.98, 1.22, 1.42];
+const rate = (s: string) => ([...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % 100) / 100;
+
+function salesDay(channel: ChannelKey, date: string): SalesDay | null {
+  const today = ymd(now());
+  if (date > today) return null;
+  const d = new Date(`${date}T12:00:00`);
+  const h = new Date();
+  // 오늘은 지금 시각만큼만 (이른 아침에도 화면이 비지 않게 3할부터)
+  const part = date === today ? Math.min(1, Math.max(0.3, (h.getHours() + h.getMinutes() / 60 - 10) / 12)) : 1;
+  const amount = Math.round(((BASE[channel] ?? 0) * DOW[d.getDay()] * (0.84 + rate(channel + date) * 0.32) * part) / 100) * 100;
+  // 요기요 · 배달특급은 정산을 주지 않는다
+  const paid = channel === 'bm' || channel === 'cpe';
+  const fee = paid ? Math.round(amount * (channel === 'bm' ? 0.112 : 0.108)) : 0;
+  const deliveryCost = paid ? Math.round(amount * 0.138) : 0;
+  return { channel, date, orders: Math.max(1, Math.round(amount / 21_400)), amount, fee, deliveryCost, settle: paid ? amount - fee - deliveryCost : 0, cancelled: rate(date + channel) > 0.86 ? 1 : 0 };
+}
+const sumOf = (L: SalesSum[]): SalesSum => {
+  const t: SalesSum = { orders: 0, amount: 0, fee: 0, deliveryCost: 0, settle: 0, cancelled: 0 };
+  for (const x of L) for (const k of Object.keys(t) as (keyof SalesSum)[]) t[k] += x[k];
+  return t;
+};
+const MENU: [name: string, price: number, share: number][] = [
+  ['돼지고기 김치찌개', 11_000, 0.27], ['제육볶음 정식', 12_500, 0.22], ['된장찌개', 10_000, 0.15], ['직화 불고기', 15_900, 0.12], ['계란말이', 8_000, 0.08],
+];
+const salesChannels = (storeId: string) => DELIVERY_SALES.filter((ch) => connOf(storeId, ch).status === 'connected');
+
 /* ───────── 연결 · 구독 ───────── */
 
 const conns: Connection[] = [];
 function connOf(storeId: string, channel: ChannelKey): Connection {
   let c = conns.find((x) => x.storeId === storeId && x.channel === channel);
   if (!c) {
-    const connected = storeId === 's1' && (channel === 'naver' || channel === 'ig');
+    const connected = storeId === 's1' && ['naver', 'ig', 'bm', 'cpe', 'ygy'].includes(channel);
     c = {
       id: `c-${storeId}-${channel}`,
       storeId,
       channel,
       status: connected ? 'connected' : 'none',
       account: connected ? (channel === 'ig' ? '@ongi.yeonnam' : 'on***') : null,
-      lastSyncAt: connected ? iso(now() - 25 * 60_000) : null,
+      lastSyncAt: connected ? iso(now() - (hasSales(channel) ? 3 : 25) * 60_000) : null,
       error: null,
       challenge: null,
     };
@@ -290,6 +342,13 @@ function captionsFor(memo: string, storeName: string): CaptionDraft[] {
 
 /* ───────── API ───────── */
 
+function yesterdayOf(storeId: string): HomeSummary['salesYesterday'] {
+  const chs = salesChannels(storeId);
+  if (!chs.length) return null;
+  const at = (n: number) => sumOf(chs.map((c) => salesDay(c, ymd(now() - n * D))!)).amount;
+  return { value: at(1), vsLastWeek: +((at(1) / at(8) - 1) * 100).toFixed(1) };
+}
+
 function storeInbox(storeId: string) {
   return inbox.filter((i) => i.storeId === storeId);
 }
@@ -352,7 +411,7 @@ export const demoApi: Api = {
     const tasks: HomeSummary['tasks'] = [];
     const neg = todo.filter((i) => i.ai.sentiment === 'neg');
     if (neg.length) tasks.push({ id: 't1', kind: 'reply_neg', title: `불만 리뷰 ${neg.length}개에 답해 주세요`, detail: '부정 리뷰는 하루 안에 답하면 재방문이 늘어요', href: '/inbox?sentiment=neg' });
-    if (todo.length - neg.length > 0) tasks.push({ id: 't2', kind: 'reply', title: `AI 답글 ${todo.length - neg.length}개 준비됐어요`, detail: '확인하고 한 번에 등록할 수 있어요', href: '/inbox' });
+    if (todo.length - neg.length > 0) tasks.push({ id: 't2', kind: 'reply', title: `답글 ${todo.length - neg.length}개 준비됐어요`, detail: '확인하고 한 번에 등록할 수 있어요', href: '/inbox' });
     if (c.status !== 'connected') tasks.push({ id: 't3', kind: 'connect', title: '네이버 플레이스를 연결해 주세요', detail: '연결하면 앱에서 바로 답글을 달 수 있어요', href: '/settings/connections' });
     tasks.push({ id: 't4', kind: 'post', title: '이번 주 게시물을 올려 보세요', detail: '칭찬이 많은 "반찬"을 주제로 써 볼까요?', href: '/posts/new?memo=매일 아침 만드는 반찬' });
     const week = Array.from({ length: 7 }, (_, k) => {
@@ -367,7 +426,7 @@ export const demoApi: Api = {
       reviews7d: 32,
       reviewsDelta: 6,
       followers: { value: storeId === 's1' ? 2847 : 913, delta7d: 41 },
-      salesYesterday: null,
+      salesYesterday: yesterdayOf(storeId),
       tasks,
       highlights: { praise: ['반찬이 매번 바뀌고 맛있다', '사장님 · 직원이 친절하다', '혼밥하기 좋다'], complaints: ['저녁 시간 대기가 길다', '테이블 청결'] },
       week,
@@ -411,6 +470,36 @@ export const demoApi: Api = {
       ],
     } satisfies Analytics;
   },
+  async sales(storeId, from, to) {
+    await sleep(250);
+    const chs = salesChannels(storeId);
+    const days: SalesDay[] = [];
+    for (let t = +new Date(`${from}T12:00:00`); ymd(t) <= to; t += D) for (const ch of chs) days.push(...[salesDay(ch, ymd(t))].filter((x) => x !== null));
+    const total = sumOf(days);
+    return {
+      from,
+      to,
+      days,
+      total,
+      channels: chs.map((channel) => ({ channel, label: CHANNELS[channel].label, ...sumOf(days.filter((d) => d.channel === channel)) })).sort((a, b) => b.amount - a.amount),
+      menus: MENU.map(([name, price, share]) => ({ name, qty: Math.round((total.amount * share) / price), amount: Math.round(total.amount * share) })),
+      sync: chs.map((channel) => ({ channel, lastAt: connOf(storeId, channel).lastSyncAt })),
+    };
+  },
+  async salesOrders(storeId, date) {
+    await sleep(200);
+    const chs = salesChannels(storeId);
+    if (!chs.length) return { orders: [] };
+    const end = date === ymd(now()) ? now() : +new Date(`${date}T21:20:00`);
+    const L: [ch: number, minAgo: number, items: SalesOrder['items'], pay: number, service: SalesOrder['service']][] = [
+      [0, 4, [{ name: '돼지고기 김치찌개', qty: 2 }, { name: '계란말이', qty: 1 }], 30_000, 'delivery'],
+      [1, 11, [{ name: '제육볶음 정식', qty: 1 }], 15_500, 'delivery'],
+      [0, 19, [{ name: '직화 불고기', qty: 2 }, { name: '된장찌개', qty: 1 }], 41_800, 'delivery'],
+      [2, 32, [{ name: '제육볶음 정식', qty: 2 }], 25_000, 'takeout'],
+      [1, 47, [{ name: '된장찌개', qty: 2 }, { name: '계란말이', qty: 1 }], 28_000, 'delivery'],
+    ];
+    return { orders: L.map(([c, m, items, payAmount, service], i) => ({ id: `${date}-${i}`, channel: chs[c % chs.length], orderedAt: iso(end - m * 60_000), items, payAmount, service })) };
+  },
   async inbox(storeId, q) {
     await sleep(200);
     let items = storeInbox(storeId);
@@ -438,7 +527,7 @@ export const demoApi: Api = {
     await sleep(300);
     const it = inbox.find((i) => i.id === itemId)!;
     it.reply = { status: 'queued', body, at: null, error: null, auto: false };
-    setTimeout(() => (it.reply = { ...it.reply, status: 'posted', at: iso(now()) }), it.channel === 'naver' ? 4000 : 1500);
+    setTimeout(() => (it.reply = { ...it.reply, status: 'posted', at: iso(now()) }), it.kind === 'review' ? 4000 : 1500);
     return structuredClone(it);
   },
   async redraft(itemId, hint) {
@@ -537,7 +626,7 @@ export const demoApi: Api = {
   },
   async connections(storeId) {
     await sleep(200);
-    return (['naver', 'ig', 'th', 'bm', 'cpe', 'ygy', 'ddg', 'pos'] as ChannelKey[]).map((ch) => structuredClone(connOf(storeId, ch)));
+    return (['naver', 'ig', 'th', 'bm', 'cpe', 'ygy', 'bdtg', 'ddg', 'pos'] as ChannelKey[]).map((ch) => structuredClone(connOf(storeId, ch)));
   },
   async connect(storeId, channel, v) {
     await sleep(400);

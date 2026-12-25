@@ -37,7 +37,7 @@ export default function InsightsPage() {
 
       <div className="grid lg:grid-cols-3 lg:gap-5">
         <Card className="lg:col-span-2">
-          <CardHeader title="AI 가 정리한 이번 기간" sub={a?.summary.updatedAt ? `${ago(a.summary.updatedAt)} 정리` : '최근 리뷰 요약'} />
+          <CardHeader title="더비서가 정리한 이번 기간" sub={a?.summary.updatedAt ? `${ago(a.summary.updatedAt)} 정리` : '최근 리뷰 요약'} />
           <div className="grid gap-6 md:grid-cols-3">
             <Summary tone="ok" title="칭찬" items={a?.summary.praise} />
             <Summary tone="bad" title="불만" items={a?.summary.complaints} />

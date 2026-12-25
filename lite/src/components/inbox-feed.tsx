@@ -61,7 +61,7 @@ function FeedItem({ item, focus, first }: { item: InboxItem; focus: boolean; fir
                 {CHANNELS[item.channel].short}에 등록
               </Button>
               <Button variant="secondary" onClick={() => setEdit((v) => !v)} disabled={r.waiting}>
-                {!edit && <PenSquare className="size-5" />} {edit ? '다 고쳤어요' : '고치기'}
+                {!edit && <PenSquare className="hidden size-5 sm:block" />} {edit ? '다 고쳤어요' : '고치기'}
               </Button>
               <span className="ml-auto">
                 <HintButton r={r} open={hint} onClick={() => setHint((v) => !v)} />

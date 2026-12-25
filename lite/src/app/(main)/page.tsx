@@ -1,6 +1,6 @@
 'use client';
 
-import { isPaidPlan, num, type HomeTask } from '@lite/shared';
+import { isPaidPlan, man, num, type HomeTask } from '@lite/shared';
 import { Button, IconTile, ImagePlus, Badge, BarChart, Card, CardHeader, Skeleton, StatTile, cn, type LiteIcon, AlertTriangle, ChevronRight, LinkIcon, MessageWarning, Sparkles } from '@lite/ui';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -83,7 +83,7 @@ function Dashboard() {
         </div>
         <div className="lt-hero-side">
           <h2 className="text-lg">오늘 할 일</h2>
-          <p className="mt-1 text-label text-ink-2">AI 가 급한 것부터 정리해 뒀어요</p>
+          <p className="mt-1 text-label text-ink-2">더비서가 급한 것부터 정리해 뒀어요</p>
           <div className="mt-2 -mb-3 divide-y divide-line">
             {!h
               ? [0, 1, 2].map((i) => <Skeleton key={i} className="my-3 h-12" />)
@@ -108,10 +108,13 @@ function Dashboard() {
 
       <div className="grid lg:grid-cols-3 lg:gap-5">
         <div className="flex min-w-0 flex-col lg:col-span-2 lg:gap-5">
-          <section className="lt-band grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-3" aria-label="이번 주 숫자">
+          <section className={cn('lt-band grid grid-cols-2 gap-2 lg:gap-3', h?.salesYesterday ? 'lg:grid-cols-4' : 'lg:grid-cols-3')} aria-label="이번 주 숫자">
+            {h?.salesYesterday && (
+              <StatTile label="어제 매출" value={man(h.salesYesterday.value).replace(/만?원$/, '')} unit="만원" delta={h.salesYesterday.vsLastWeek} deltaUnit="%" deltaLabel="지난주보다" onClick={() => router.push('/sales')} />
+            )}
             <StatTile label="별점" value={h?.rating.value?.toFixed(2) ?? '-'} delta={h?.rating.delta7d} deltaLabel="지난주보다" trend={h?.week.map((w) => w.rating)} />
             <StatTile label="새 리뷰 · 7일" value={num(h?.reviews7d)} unit="개" delta={h?.reviewsDelta} deltaLabel="지난주보다" trend={h?.week.map((w) => w.reviews)} />
-            <StatTile className="col-span-2 lg:col-span-1" label="인스타 팔로워" value={num(h?.followers.value)} unit="명" delta={h?.followers.delta7d} deltaLabel="최근 7일" />
+            <StatTile className={h?.salesYesterday ? undefined : 'col-span-2 lg:col-span-1'} label="인스타 팔로워" value={num(h?.followers.value)} unit="명" delta={h?.followers.delta7d} deltaLabel="최근 7일" />
           </section>
 
           <InboxPreview />
@@ -136,7 +139,7 @@ function Dashboard() {
           </Card>
 
           <Card>
-            <CardHeader title="손님들이 말하는 우리 가게" sub="최근 리뷰 AI 요약" action={<MoreLink href="/insights">자세히</MoreLink>} />
+            <CardHeader title="손님들이 말하는 우리 가게" sub="최근 리뷰를 모아 정리했어요" action={<MoreLink href="/insights">자세히</MoreLink>} />
             <div className="flex flex-col gap-6">
               <Highlight tone="ok" title="칭찬" items={h?.highlights.praise} />
               <Highlight tone="bad" title="아쉬운 점" items={h?.highlights.complaints} />

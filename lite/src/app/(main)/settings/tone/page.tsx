@@ -46,7 +46,7 @@ export default function TonePage() {
 
   return (
     <div className="max-w-2xl lg:mx-auto">
-      <PageHeader title="답글 말투" sub="AI 가 사장님처럼 쓰도록 알려 주세요" back="/settings" />
+      <PageHeader title="답글 말투" sub="더비서가 사장님처럼 쓰도록 알려 주세요" back="/settings" />
       <div className="flex flex-col lg:gap-5">
         <Card first>
           <h2 className="text-lg font-semibold">말투 고르기</h2>
@@ -136,9 +136,9 @@ export default function TonePage() {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
-                네이버 리뷰 자동 답글 {!canAuto && <Badge>결제 후</Badge>}
+                좋은 리뷰 자동 답글 {!canAuto && <Badge>결제 후</Badge>}
               </h2>
-              <p className="mt-1 text-label text-ink-2">AI 가 좋은 리뷰로 본 것에 고른 말투로 답글을 바로 달아요. 불만 · 아쉬운 리뷰는 리뷰함에 남겨 두고 사장님이 확인한 뒤 등록해요.</p>
+              <p className="mt-1 text-label text-ink-2">더비서가 좋은 리뷰로 본 것에 고른 말투로 답글을 바로 달아요. 불만 · 아쉬운 리뷰는 리뷰함에 남겨 두고 사장님이 확인한 뒤 등록해요.</p>
             </div>
             <Switch checked={t.autoReply.enabled} disabled={!canAuto} onChange={(v) => set({ autoReply: { ...t.autoReply, enabled: v } })} label="자동 답글" />
           </div>
