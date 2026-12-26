@@ -79,7 +79,7 @@ export function DemoPanel({
             return (
               <div key={b.product} className={`fl-group ${b.product}`}>
                 <div className="fl-brand">
-                  {b.product === 'lite' ? <span className="nav-lite-mark">LITE</span> : <img src={b.product === 'lk' ? '/logo-lk.png' : '/logo-w.png'} alt="" />}
+                  <img src={b.product === 'lite' ? '/logo-lite.svg' : b.product === 'lk' ? '/logo-lk.png' : '/logo-w.png'} alt="" />
                   {b.name}
                 </div>
                 <div className="frame-links">

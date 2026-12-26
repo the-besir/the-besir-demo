@@ -1,6 +1,6 @@
 'use client';
 
-import { BrandLogo, Button, ChannelIcon, ChevronLeft, Input, Stars } from '@lite/ui';
+import { LiteLogo, Button, ChannelIcon, ChevronLeft, Input, Stars } from '@lite/ui';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -55,9 +55,8 @@ function Login() {
     <div className="flex min-h-dvh">
       {/* PC 왼쪽 소개 */}
       <div className="hidden flex-1 flex-col justify-between border-r border-line bg-[#0a0d12] p-12 text-white lg:flex">
-        <Link href="/intro" aria-label="더비서 라이트 소개 페이지로" className="inline-flex items-center gap-2 self-start">
-          <BrandLogo height={28} />
-          <span className="flex h-5 items-center rounded-[6px] bg-[#6838fd] px-2 text-xs font-medium text-white">라이트</span>
+        <Link href="/intro" aria-label="더비서 라이트 소개 페이지로" className="self-start">
+          <LiteLogo height={28} mono />
         </Link>
 
         {/* 리뷰 하나에 답글이 달리는 모습 */}
