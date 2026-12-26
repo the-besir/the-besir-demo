@@ -35,7 +35,7 @@ export default function Home() {
       </section>
 
       <div className="nav-brand nav-lite">
-        <span className="nav-lite-mark">LITE</span>
+        <img src="/logo-lite.svg" alt="더비서 라이트" />
         <span>
           <b>더비서 라이트</b> · 개인 매장 사장님용 · 네이버 · 배달앱 리뷰와 인스타 · 스레드 답글, 게시글을 더비서가
         </span>

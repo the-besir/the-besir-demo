@@ -213,7 +213,6 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 .fl-group + .fl-group { margin-top: 16px; }
 .fl-brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--tx); margin: 0 0 8px 2px; }
 .fl-brand img { height: 16px; width: auto; display: block; filter: invert(1) hue-rotate(180deg) saturate(1.4); }
-.fl-brand .nav-lite-mark { height: 18px; padding: 0 6px; font-size: 10px; border-radius: 5px; }
 .fl-group.lite .frame-links a:hover { border-color: rgba(104, 56, 253, 0.45); color: #6838fd; }
 .fl-group.lite .frame-links a:hover .fl-ic { background: #f1edff; color: #6838fd; }
 
@@ -257,7 +256,7 @@ body.demo-dragging { cursor: grabbing; user-select: none; }
 
 /* 더비서 라이트 영역 */
 .nav-lite { margin-top: 44px; }
-.nav-lite-mark { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: #6838fd; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+.nav-brand.nav-lite img, .fl-group.lite .fl-brand img { height: 16px; filter: none; }
 .nav-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 900px) { .nav-grid.two { grid-template-columns: 1fr; } }
 /* 라이트 카드는 라이트 색(보라) */
