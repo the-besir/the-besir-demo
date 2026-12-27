@@ -1,7 +1,7 @@
 /*
  * 본사 콘솔 연결: 이 화면이 콘솔(/office) 안에 떠 있으면, 기존 '오피스 기록'(Apps Script) 대신
  * 콘솔이 서버(api/v1/office/feed · 승인함)에서 받아 준다. 로그인은 콘솔 로그인을 그대로 쓴다.
- * 화면 코드(index.html)는 그대로 두고, 기록 서버로 가는 fetch 만 콘솔로 돌린다.
+ * 화면 코드(screen.html)는 그대로 두고, 기록 서버로 가는 fetch 만 콘솔로 돌린다.
  */
 (function () {
   if (window.parent === window) return;

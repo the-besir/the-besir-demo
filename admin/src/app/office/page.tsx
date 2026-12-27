@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { api, MeProvider, useMe } from '@the-besir/web/client';
 import { TopHeader } from '@/components/top-header';
+import './office.css';
 
 type Ask = { office: 'ask'; id: number; action: string; body: Record<string, unknown> | null };
 
@@ -94,15 +95,17 @@ function OfficeFrame() {
     if (name) ref.current?.contentWindow?.postMessage({ office: 'me', name }, window.location.origin);
     return () => window.removeEventListener('message', on);
   }, [name]);
-  return <iframe ref={ref} className="office-frame" src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/office/index.html`} title="안성깍두기 AI 본사" />;
+  return <iframe ref={ref} className="office-frame" src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/office/screen.html`} title="안성깍두기 AI 본사" />;
 }
 
-/** AI 본사: 기존 AI 오피스 화면(public/office/index.html)을 헤더 아래에 꽉 차게 띄우고, 데이터는 서버 실행 기록 · 승인함에서 준다 */
+/** AI 본사: 기존 AI 오피스 화면(public/office/screen.html)을 헤더 아래에 꽉 차게 띄우고, 데이터는 서버 실행 기록 · 승인함에서 준다 */
 export default function OfficePage() {
   return (
     <MeProvider>
-      <TopHeader />
-      <OfficeFrame />
+      <div id="office-page">
+        <TopHeader />
+        <OfficeFrame />
+      </div>
     </MeProvider>
   );
 }
