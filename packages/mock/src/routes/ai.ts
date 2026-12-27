@@ -1244,7 +1244,7 @@ function usage(days: number): Usage {
 }
 
 // ════════════════════════════════════════════════════════════
-// AI 본사 (office/feed) — admin/public/office/index.html liveIngest 가 읽는 모양
+// AI 본사 (office/feed) — admin/public/office/screen.html liveIngest 가 읽는 모양
 // ════════════════════════════════════════════════════════════
 interface OfficeFile {
   id: string;
