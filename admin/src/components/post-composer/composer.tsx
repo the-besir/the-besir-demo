@@ -276,8 +276,11 @@ export function PostComposer({ a, initial, memo }: { a: PcAdapter; /** 고치려
   const chs = CH.map((c) => c[0]).filter((c) => s.ch[c] && can[c]);
   const thOn = chs.includes('th');
   const igOn = chs.includes('ig') || chs.includes('reel');
-  const both = thOn && igOn;
-  const tab: 'ig' | 'th' = both ? tab0 : thOn && !igOn ? 'th' : 'ig';
+  // 고른 매장 가운데 연결된 곳이 하나라도 있는 채널만 탭 · 요약에 보인다
+  const thHas = !sel.length || sel.some((x) => x.th);
+  const igHas = !sel.length || sel.some((x) => x.ig);
+  const both = thOn && thHas && igOn && igHas;
+  const tab: 'ig' | 'th' = both ? tab0 : thOn && !(igOn && igHas) ? 'th' : 'ig';
   const targ = (x: PcStore) => chs.filter((c) => (c === 'th' ? x.th : x.ig));
   const live = sel.filter((x) => targ(x).length);
   const textOf = useCallback(
@@ -921,7 +924,9 @@ export function PostComposer({ a, initial, memo }: { a: PcAdapter; /** 고치려
     if (!sel.length) return <p className="pc-sub">매장을 고르면 보여요.</p>;
     const i = Math.min(pv, sel.length - 1);
     const x = sel[i];
-    const c: 'ig' | 'th' = !thOn ? 'ig' : !chs.some((k) => k !== 'th') ? 'th' : pvTab;
+    const thV = thOn && thHas;
+    const igV = igHas && chs.some((k) => k !== 'th');
+    const c: 'ig' | 'th' = !thV ? 'ig' : !igV ? 'th' : pvTab;
     const th = c === 'th';
     const t = textOf(x, c).trim();
     const m = s.md[0];
@@ -981,7 +986,7 @@ export function PostComposer({ a, initial, memo }: { a: PcAdapter; /** 고치려
         <div className="pc-pvh">
           <div className="pc-seg" role="tablist" aria-label="미리보기">
             {(['ig', 'th'] as const).map((k) => (
-              <button key={k} type="button" role="tab" aria-selected={c === k} disabled={k === 'th' ? !thOn : c === 'th' && !chs.some((v) => v !== 'th')} onClick={() => setPvTab(k)}>
+              <button key={k} type="button" role="tab" aria-selected={c === k} disabled={k === 'th' ? !thV : c === 'th' && !igV} onClick={() => setPvTab(k)}>
                 {k === 'ig' ? '인스타' : '스레드'}
               </button>
             ))}
@@ -1017,7 +1022,7 @@ export function PostComposer({ a, initial, memo }: { a: PcAdapter; /** 고치려
             miss[0]
           ) : (
             <>
-              <b>{n > 1 ? `매장 ${n}곳` : live[0]?.name}</b> · {chs.map(chKo).join(', ')}
+              <b>{n > 1 ? `매장 ${n}곳` : live[0]?.name}</b> · {chs.filter((c) => (c === 'th' ? thHas : igHas)).map(chKo).join(', ')}
             </>
           )}
         </p>
