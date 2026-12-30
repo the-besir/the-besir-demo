@@ -31,7 +31,10 @@ export function installDemoFetch() {
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     if (path === 'session/login') return json({ ok: true });
     if (path === 'session/logout') return new Response(null, { status: 204 });
-    if (path.startsWith('_upload')) return new Response(null, { status: 200 });
+    if (path.startsWith('_upload')) {
+      await keepUpload(url.searchParams.get('id'), init?.body);
+      return new Response(null, { status: 200 });
+    }
 
     let body: unknown;
     if (typeof init?.body === 'string') {
@@ -46,6 +49,24 @@ export function installDemoFetch() {
     const r = await dispatch(APP, method, path, url.searchParams, body);
     return new Response(r.status === 204 ? null : r.body, { status: r.status, headers: { 'content-type': r.contentType } });
   };
+}
+
+/** 올린 사진을 작게 줄여 이 탭에 둔다. 데모에는 저장소가 없어 목록 · 이어 쓰기에서 이 그림을 쓴다 (packages/mock/src/base.ts 의 upImg) */
+async function keepUpload(id: string | null, body: BodyInit | null | undefined) {
+  const f = body instanceof FormData ? body.get('') : null;
+  if (!id || !(f instanceof Blob)) return;
+  const w = window as unknown as { __demoFiles?: Record<string, string> };
+  const all = (w.__demoFiles ??= {});
+  if (f.type.startsWith('image/')) {
+    const bm = await createImageBitmap(f).catch(() => null);
+    if (!bm) return;
+    const k = Math.min(1, 900 / Math.max(bm.width, bm.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bm.width * k);
+    c.height = Math.round(bm.height * k);
+    c.getContext('2d')?.drawImage(bm, 0, 0, c.width, c.height);
+    all[id] = c.toDataURL('image/jpeg', 0.8);
+  } else all[id] = URL.createObjectURL(f);
 }
 
 const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } });

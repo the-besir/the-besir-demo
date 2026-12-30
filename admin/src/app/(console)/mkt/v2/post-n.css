@@ -19,23 +19,50 @@
   background: var(--tb-ctl-bg);
   box-shadow: none;
 }
-:root .tb .tb-pst .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):hover {
+:root
+  .tb
+  .tb-pst
+  .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):hover {
   background: var(--tb-ctl-bg-hover);
 }
 /* 회색 덩어리 안 버튼은 검정, 더 중요한 버튼이 옆에 있으면 진한 회색 */
-:root .tb .tb-pst :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell) .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark) {
+:root
+  .tb
+  .tb-pst
+  :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell)
+  .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark) {
   background: var(--tb-onblock-btn);
   box-shadow: none;
   color: var(--white);
 }
-:root .tb .tb-pst :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell) .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):hover {
+:root
+  .tb
+  .tb-pst
+  :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell)
+  .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):hover {
   background: var(--tb-onblock-btn-hover);
 }
-:root .tb .tb-pst :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell) .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):is(:has(~ .tb-btn-pri), :has(~ .tb-btn-dark), .tb-btn:not(.tb-btn-text) ~ *) {
+:root
+  .tb
+  .tb-pst
+  :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell)
+  .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):is(
+    :has(~ .tb-btn-pri),
+    :has(~ .tb-btn-dark),
+    .tb-btn:not(.tb-btn-text) ~ *
+  ) {
   background: var(--tb-onblock-bg);
   color: var(--tb-text);
 }
-:root .tb .tb-pst :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell) .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):is(:has(~ .tb-btn-pri), :has(~ .tb-btn-dark), .tb-btn:not(.tb-btn-text) ~ *):hover {
+:root
+  .tb
+  .tb-pst
+  :is(.tb-pst-drop, .tb-pst-tray, .tb-pst-cell)
+  .tb-btn:not(.tb-btn-pri):not(.tb-btn-text):not(.tb-btn-dark):is(
+    :has(~ .tb-btn-pri),
+    :has(~ .tb-btn-dark),
+    .tb-btn:not(.tb-btn-text) ~ *
+  ):hover {
   background: var(--tb-onblock-hover);
 }
 /* 진한 버튼: 더 넣기 · 매장별 글 만들기 */
@@ -262,7 +289,9 @@
   border-radius: var(--tb-r-xl);
   background: var(--tb-block);
   text-align: center;
-  transition: background 120ms ease, box-shadow 120ms ease;
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
 }
 .tb .tb-pst-drop.is-over,
 .tb .tb-pst-cell.is-over,
@@ -387,7 +416,9 @@
   padding: 16px;
   border-radius: var(--tb-r-l);
   background: var(--tb-block);
-  transition: background 120ms ease, box-shadow 120ms ease;
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
 }
 .tb .tb-pst-cell.is-on {
   background: var(--white);
@@ -473,7 +504,9 @@
   padding: 16px 8px;
   border-bottom: 1px solid var(--tb-line);
   border-radius: var(--tb-r-m);
-  transition: background 120ms ease, box-shadow 120ms ease;
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
 }
 .tb .tb-pst-line-h {
   display: flex;
@@ -562,7 +595,9 @@
   background: var(--tb-ctl-bg);
   text-align: left;
   cursor: pointer;
-  transition: background 120ms ease, box-shadow 120ms ease;
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
 }
 .tb .tb-pst-acc:hover {
   background: var(--tb-ctl-bg-hover);
@@ -939,6 +974,20 @@
   flex-direction: column;
   gap: 16px;
 }
+/* 실패한 곳 다시 올리기 창: 계정별 글 칸 */
+.tb .tb-pst-fix {
+  gap: 20px;
+}
+.tb .tb-pst-fix textarea.tb-in.tb-pst-ta {
+  height: auto;
+  min-height: 160px;
+  padding: 12px;
+  resize: vertical;
+  font: 400 14px/22px var(--tb-font);
+}
+.tb .tb-pst-fix .tb-pst-acts {
+  justify-content: flex-start;
+}
 
 /* 지난 사진 고르기 창 */
 .tb .tb-pst-pick {
@@ -1063,7 +1112,6 @@
     min-width: 0;
     white-space: normal;
   }
-
 
   /* 맨 아래 받침: 준비 상태 위, 버튼은 한 줄 꽉 */
   html[data-tb='n'] .tb .tb-pst-tray {
@@ -1428,5 +1476,140 @@
   }
   html[data-tb='n'] .tb .tb-pst-sum button > svg {
     color: var(--tb-text-2);
+  }
+}
+
+/* =====================================================================
+ * 2026-12-30 라이트와 같은 흐름: 다 채운 단계 체크 · AI 초안 줄 · 어떻게 올릴까요
+ * ===================================================================== */
+.tb .tb-pst-n.is-done {
+  background: var(--tb-mark);
+  color: var(--white);
+}
+.tb .tb-pst-ai {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--tb-r-m);
+  background: var(--tb-ctl-bg);
+}
+.tb .tb-pst-ai > span {
+  font: 400 13px/18px var(--tb-font);
+  color: var(--tb-text-2);
+}
+.tb .tb-pst-accs.is-ch {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tb .tb-pst-acc:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+@media (max-width: 860px) {
+  html[data-tb='n'] .tb .tb-pst-accs.is-ch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ----- 해시태그: 넣는 칸 + 끌어서 순서를 바꾸는 라벨 (5개까지) ----- */
+.tb .tb-pst-tag-add {
+  display: flex;
+  gap: 8px;
+}
+.tb .tb-pst-tag-add > .tb-in {
+  flex: 1;
+  min-width: 0;
+}
+.tb .tb-pst-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tb .tb-pst-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px;
+  background: var(--tb-ctl-bg);
+  color: var(--tb-text);
+  font: 500 13px/18px var(--tb-font);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.tb .tb-pst-tag > svg {
+  color: var(--tb-text-3);
+}
+.tb .tb-pst-tag:focus-visible {
+  outline: 2px solid var(--tb-mark);
+  outline-offset: 2px;
+}
+.tb .tb-pst-tag.is-drag {
+  cursor: grabbing;
+  background: var(--tb-surface);
+  box-shadow: var(--tb-shadow-lift);
+  transform: scale(1.04);
+}
+.tb .tb-pst-tag > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tb-text-2);
+  cursor: pointer;
+}
+.tb .tb-pst-tag > button:hover {
+  background: var(--tb-ctl-bg-hover);
+  color: var(--tb-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb .tb-pst-tag {
+    transition: none;
+  }
+  .tb .tb-pst-tag.is-drag {
+    transform: none;
+  }
+}
+.tb .tb-pst-tagline {
+  margin: 0;
+  font: 400 12px/16px var(--tb-font);
+  color: var(--tb-mark);
+  word-break: keep-all;
+}
+
+/* ===== 쓰던 게시글 안내 (게시물 목록 · 계정 관리) ===== */
+.tb-pst-draft {
+  margin-bottom: 24px;
+}
+.tb-pst > .tb-pst-draft {
+  margin-bottom: 0;
+}
+.tb-pst-draft-a {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+@media (max-width: 860px) {
+  .tb-pst > .tb-pst-draft {
+    margin-bottom: 16px;
+  }
+  .tb-pst-draft-a {
+    flex-direction: row-reverse;
+    margin-top: 8px;
   }
 }

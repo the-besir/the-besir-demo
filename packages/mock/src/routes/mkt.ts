@@ -4,7 +4,7 @@
  * 수신함 · 게시물 · 설정은 모듈 안에서 고칠 수 있게 두어 답글 저장 · 승인 · 게시물 예약이 화면에 바로 반영된다.
  */
 import { del, get, patch, post, put, type Ctx, type Route } from '../core';
-import { STORES, OPEN_STORES, addDays, ago, img, iso, pick, rand, rint, shortName, ymd, type DemoStore } from '../base';
+import { STORES, OPEN_STORES, addDays, ago, img, iso, pick, rand, rint, shortName, ymd, type DemoStore, upImg } from '../base';
 
 // ── 화면 타입 (admin/src/app/(console)/mkt/*.tsx 에서 그대로) ─────────────────
 interface MktStoreRow {
@@ -401,7 +401,7 @@ function listInbox(ctx: Ctx) {
 const findItem = (id: string) => inbox().find((x) => x.id === id);
 
 // ── 설정 · 요약 ────────────────────────────────────────
-const SETTINGS = { tone: '따뜻하고 짧게, 매장 이름을 넣어서 · 이모지는 한 개까지', autoPost: true };
+const SETTINGS: { tone: string; autoPost: boolean; postTags?: string[] } = { tone: '따뜻하고 짧게, 매장 이름을 넣어서 · 이모지는 한 개까지', autoPost: true };
 
 /** 매장 지표 (방문자 · 블로그 리뷰 수, 별점) */
 function storeMetric(s: DemoStore) {
@@ -687,7 +687,7 @@ function postFromBody(id: string, b: Record<string, unknown>, prev?: PostRow): P
     scheduledAt: (b.scheduledAt as string) ?? prev?.scheduledAt ?? null,
     createdAt: prev?.createdAt ?? new Date().toISOString(),
     media: md.length
-      ? md.map((m) => ({ fileId: m.fileId, slot: m.slot, sort: m.sort, url: img(m.fileId || `${id}-${m.slot}-${m.sort}`, '올린 사진', 1080, 1350), type: m.slot === 'reel' ? 'video' : 'image' }))
+      ? md.map((m) => ({ fileId: m.fileId, slot: m.slot, sort: m.sort, url: upImg(m.fileId) ?? img(m.fileId || `${id}-${m.slot}-${m.sort}`, '올린 사진', 1080, 1350), type: m.slot === 'reel' || upImg(m.fileId)?.startsWith('blob:') ? 'video' : 'image' }))
       : (prev?.media ?? []),
     targets: tg.length
       ? tg.map((t, i) => ({ id: `${id}-t${i}`, handle: t.handle, name: t.name, channel: t.channel, caption: t.caption, status: 'pending', url: null, error: null, publishedAt: null }))
@@ -711,6 +711,17 @@ function publishAll(p: PostRow, only?: (t: PostTarget) => boolean) {
 }
 
 // ── AI 캡션 ──────────────────────────────────────────
+/** AI 초안 (공통 글 1개). 누를 때마다 다른 글 */
+let DRAFT_N = 0;
+function draft(hint: string) {
+  const what = hint.split('\n')[0].trim().slice(0, 30) || '철판 쭈꾸미';
+  const L = [
+    `{지역}에서 오늘 뭐 먹을지 고민이면 여기예요 🐙\n${what}, 철판에서 불향 가득 볶아 드려요.\n마지막은 깍두기볶음밥까지 꼭이에요.`,
+    `{동네} 퇴근길에 가볍게 들러 보세요 🔥\n${what} 준비했어요. 한 판이면 하루 피로가 풀려요.`,
+    `이번 주 {매장} 소식이에요 ☺️\n${what}, 오늘도 넉넉하게 담아 드릴게요.`,
+  ];
+  return { title: what, body: `${L[DRAFT_N++ % L.length]}\n\n📍 {매장}\n⏰ {영업시간}`, photos: 0 };
+}
 function captions(b: { targets?: { key: string; vars?: Record<string, string> }[] }) {
   const out: Record<string, string> = {};
   (b.targets ?? []).forEach((t, i) => {
@@ -901,6 +912,7 @@ export const routes: Route[] = [
   put('mkt/settings', (ctx: Ctx) => {
     if (typeof ctx.body?.tone === 'string') SETTINGS.tone = ctx.body.tone;
     if (typeof ctx.body?.autoPost === 'boolean') SETTINGS.autoPost = ctx.body.autoPost;
+    if (Array.isArray(ctx.body?.postTags)) SETTINGS.postTags = ctx.body.postTags as string[];
     return { ...SETTINGS };
   }),
   get('mkt/growth', (ctx: Ctx) => growth(ctx.query.get('unit') || 'week')),
@@ -917,6 +929,10 @@ export const routes: Route[] = [
   // 게시물
   get('mkt/posts', () => posts()),
   post('mkt/posts/captions', (ctx: Ctx) => captions(ctx.body ?? {})),
+  post('mkt/posts/draft', async (ctx: Ctx) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    return draft(String(ctx.body?.hint ?? ''));
+  }),
   post('mkt/posts', (ctx: Ctx) => {
     const p = postFromBody(`post-${Date.now().toString(36)}`, ctx.body ?? {});
     posts().unshift(p);

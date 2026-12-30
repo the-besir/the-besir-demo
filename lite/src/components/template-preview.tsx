@@ -9,7 +9,7 @@ import { loadImage, renderTemplate, ImagePlus } from '@lite/ui';
 import { useEffect, useRef, useState } from 'react';
 
 export interface LocalMedia {
-  /** 기기 안 주소 (blob:) — 캔버스에 그릴 때 */
+  /** 기기 안 주소 (blob:) — 캔버스에 그릴 때. 이어 쓰는 글이면 저장소 주소 */
   local: string;
   kind: 'image' | 'video';
   /** 저장소에 올린 원본 주소 */
@@ -47,7 +47,7 @@ export function TemplatePreview({
   useEffect(() => {
     let off = false;
     setImg(null);
-    if (media?.kind === 'image') loadImage(media.local, false).then((i) => !off && setImg(i)).catch(() => undefined);
+    if (media?.kind === 'image') loadImage(media.local).then((i) => !off && setImg(i)).catch(() => undefined);
     return () => {
       off = true;
     };

@@ -1566,7 +1566,7 @@ export const routes: Route[] = [
   post('files/upload', (ctx: Ctx) => {
     const name = String(ctx.body?.name ?? 'upload');
     const id = newId('file');
-    return { id, uploadUrl: '/api/_upload', url: img(id, name, 1080, 1080) };
+    return { id, uploadUrl: `/api/_upload?id=${id}`, url: img(id, name, 1080, 1080) };
   }),
 ];
 

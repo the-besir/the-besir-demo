@@ -38,6 +38,18 @@ const iso = (t: number) => new Date(t).toISOString();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+/** 올린 사진을 작게 줄인 그림 글자. 데모에는 저장소가 없어서, 쓰다가 나갔다 와도 사진이 남게 기기에 함께 둔다 */
+async function smallImage(file: Blob) {
+  const bm = await createImageBitmap(file).catch(() => null);
+  if (!bm) return URL.createObjectURL(file);
+  const k = Math.min(1, 900 / Math.max(bm.width, bm.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bm.width * k);
+  c.height = Math.round(bm.height * k);
+  c.getContext('2d')?.drawImage(bm, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+
 const IMG = (seed: string, w = 600, h = 600) => `https://picsum.photos/seed/${seed}/${w}/${h}`;
 
 /* ───────── 매장 ───────── */
@@ -236,13 +248,14 @@ const conns: Connection[] = [];
 function connOf(storeId: string, channel: ChannelKey): Connection {
   let c = conns.find((x) => x.storeId === storeId && x.channel === channel);
   if (!c) {
-    const connected = storeId === 's1' && ['naver', 'ig', 'bm', 'cpe', 'ygy', 'pos'].includes(channel);
+    // 두 번째 매장은 인스타만: 게시글 화면에서 '스레드 연결 안 됨' 안내를 보여 준다
+    const connected = (storeId === 's1' ? ['naver', 'ig', 'th', 'bm', 'cpe', 'ygy', 'pos'] : ['ig']).includes(channel);
     c = {
       id: `c-${storeId}-${channel}`,
       storeId,
       channel,
       status: connected ? 'connected' : 'none',
-      account: connected ? (channel === 'ig' ? '@ongi.yeonnam' : 'on***') : null,
+      account: connected ? (channel === 'ig' || channel === 'th' ? (storeId === 's1' ? '@ongi.yeonnam' : '@ongi.coffee') : 'on***') : null,
       lastSyncAt: connected ? iso(now() - (hasSales(channel) ? 3 : 25) * 60_000) : null,
       error: null,
       challenge: null,
@@ -402,7 +415,7 @@ export const demoApi: Api = {
   async updateStore(id, v) {
     await sleep(300);
     const s = stores.find((x) => x.id === id)!;
-    Object.assign(s, v);
+    Object.assign(s, v, v.tone ? { tone: { ...s.tone, ...v.tone } } : {});
     return s;
   },
   async home(storeId) {
@@ -558,7 +571,8 @@ export const demoApi: Api = {
   },
   async upload(file) {
     await sleep(300);
-    return { url: URL.createObjectURL(file), kind: file.type.startsWith('video') ? 'video' : 'image' };
+    if (file.type.startsWith('video')) return { url: URL.createObjectURL(file), kind: 'video' };
+    return { url: await smallImage(file), kind: 'image' };
   },
   async captions(storeId, v) {
     await sleep(200);
