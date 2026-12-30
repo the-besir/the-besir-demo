@@ -364,8 +364,125 @@ function room(id: string): Dict {
 const SECTION: Record<string, string[]> = { sched: ['tasks'], photos: ['photos', 'siteLogs'], finish: ['finishes'], pay: ['pay'], as: ['as'] };
 const EXTRA: Record<string, string> = { dates: 'dates', news: 'news', design: 'designs', talk: 'talk', quote: 'quotes', contact: 'contacts' };
 
+/* ───────── 인스타 · 스레드 · 마케팅 설정 (샘플. 진짜로 올리거나 답글을 달지 않는다) ───────── */
+
+const HOUR = 3600_000;
+const ago = (h: number) => new Date(Date.now() - h * HOUR).toISOString();
+const dayAt = (d: number, h: number) => new Date(Date.parse(`${DEMO_DAY}T00:00:00+09:00`) + d * DAY + h * HOUR).toISOString();
+const pic = (n: string) => bp(`/demo/sns-${n}.svg`);
+const SNS_NAME = 'lkbuilder_sample';
+const snsPics = (...n: string[]) => n.map((x) => ({ id: `m-${x}`, fileId: `f-${x}`, photoId: null, kind: 'image', url: pic(x) }));
+const targets = (ch: string[], status: string, at: string | null) => ch.map((channel) => ({ channel, status, url: null, error: null, doneAt: at }));
+const TAGS0 = ['인테리어', '아파트리모델링', '주방인테리어'];
+const post0 = (id: string, status: string, channels: string[], media: J[], caption: string, at: string | null): Dict => ({
+  id, project: null, memo: '', caption, hashtags: TAGS0, channels, status, media,
+  scheduledAt: status === 'scheduled' ? at : null, publishedAt: status === 'done' ? at : null, createdAt: ago(30),
+  targets: targets(channels, status === 'done' ? 'done' : 'pending', status === 'done' ? at : null),
+});
+const comment0 = (id: string, channel: string, author: string, body: string, draft: string, h: number): Dict => ({
+  id, channel, author, body, writtenAt: ago(h), draft, autoAt: null,
+  post: { id: 'new-sns3', caption: '34평 아파트 거실과 주방', thumb: pic('living'), url: null },
+  reply: { status: 'none', body: null, at: null, error: null },
+});
+const snsPosts = (): Dict[] => (S.set['demo:posts'] as J) ?? [
+  post0('new-sns1', 'scheduled', ['ig', 'story', 'th'], snsPics('kitchen', 'living'), '34평 아파트, 주방과 거실을 하나로 이었어요.\n\n조리대를 창가로 돌렸더니 아침 빛이 식탁까지 들어와요. 수납은 천장까지 올려서 물건이 밖으로 나오지 않게 했어요.', dayAt(3, 11.5)),
+  post0('new-sns2', 'draft', ['ig'], snsPics('bath'), '욕실은 물길부터 다시 잡았어요.\n방수를 두 번 하고 하루를 더 말렸어요.', null),
+  post0('new-sns3', 'done', ['ig', 'th'], snsPics('living'), '거실 조명을 낮춰 저녁이 편한 집으로 바꿨어요.', ago(26)),
+];
+const snsComments = (): Dict[] => (S.set['demo:comments'] as J) ?? [
+  comment0('new-snsc1', 'ig', 'sample.home', '주방 상판 색 너무 예뻐요! 저희 집도 이렇게 하고 싶네요', '정성껏 봐 주셔서 감사합니다. 따뜻한 톤이라 오래 봐도 질리지 않으실 거예요.', 1),
+  comment0('new-snsc2', 'ig', 'sample_mom', '34평인데 비슷하게 하면 공사 기간은 얼마나 걸리나요?', '문의 주셔서 감사합니다. 34평 전체 공사는 보통 5~6주 정도 걸려요.', 3),
+  comment0('new-snsc3', 'th', 'sample.w', '조명 배치가 정말 좋네요', '좋게 봐 주셔서 감사합니다!', 5),
+];
+const snsReply = (): Dict => S.set['demo:reply'] ?? {
+  channels: { ig: ago(48) }, commentTarget: 'all', tone: '믿음직하고 따뜻하게, 과장 없이', samples: [], signature: '', bannedWords: [],
+};
+const snsTags = (): string[] => (S.set['demo:tags'] as J) ?? TAGS0;
+const snsReady = { ig: SNS_NAME, th: SNS_NAME };
+const snsOne = (id: string) => {
+  const p = snsPosts().find((x) => x.id === id);
+  if (!p) throw new Miss('지운 게시물이에요.');
+  return p;
+};
+/** 화면이 보낸 값으로 게시물을 만든다. 바로 올리기는 올린 척만 한다 */
+function snsSave(b: Dict, old?: Dict): Dict {
+  const channels = b.channels ?? old?.channels ?? [];
+  const status = b.draft ? 'draft' : b.scheduledAt ? 'scheduled' : 'done';
+  const at = status === 'done' ? nowIso() : null;
+  const had = snsPosts().flatMap((p) => p.media as Dict[]);
+  const media = b.media
+    ? (b.media as Dict[]).map((m) => had.find((x) => x.fileId === m.fileId) ?? { id: newId('m'), fileId: m.fileId ?? null, photoId: m.photoId ?? null, kind: UPLOADS.get(m.fileId)?.mime?.startsWith('video/') ? 'video' : 'image', url: UPLOADS.get(m.fileId)?.url ?? null })
+    : (old?.media ?? []);
+  const p = { ...(old ?? { id: newId('sns'), project: null, createdAt: nowIso() }), memo: b.memo ?? old?.memo ?? '', caption: b.caption ?? old?.caption ?? '', hashtags: b.hashtags ?? old?.hashtags ?? [], channels, media, status, scheduledAt: b.scheduledAt ?? null, publishedAt: at, targets: targets(channels, at ? 'done' : 'pending', at) };
+  const l = snsPosts();
+  S.set['demo:posts'] = old ? l.map((x) => (x.id === old.id ? p : x)) : [p, ...l];
+  return p;
+}
+const LITLY = ['time', 'phone', 'name', 'address', 'area', 'budget', 'timing', 'message'];
+function connView(): Dict {
+  const meta = { configured: true, via: 'oauth', username: SNS_NAME, connectedAt: ago(240), expiresAt: dayAt(50, 9), error: null };
+  const acc = (kind: string, label: string, use: string, at: string): Dict => ({ kind, label, use, at, status: 'not_set', username: null, note: null, message: null, checkedAt: null });
+  return {
+    ...clone(DATA.conn), meta: { ig: meta, th: meta }, collector: true, agentSeenAt: ago(0.1),
+    accounts: [acc('ohou', '오늘의집', '시공 사례 · 상담 신청 · 리뷰', 'macmini'), acc('litly', '리틀리', '문의 (구글 시트를 읽어 옴)', 'server')],
+    litly: { keyReady: true, envKey: '', serviceEmail: 'sample@example.test', url: null, title: null, tab: null, rows: null, head: [], fields: LITLY.map((key) => ({ key, auto: null, now: null, fixed: false })) },
+  };
+}
+const SNS_READ: [RegExp, Reader][] = [
+  [/^conn$/, () => connView()],
+  [/^sns$/, () => ({ ready: snsReady, posts: snsPosts() })],
+  [/^sns\/tags$/, () => snsTags()],
+  [/^sns\/projects$/, () => []],
+  [/^sns\/comments$/, (q) => {
+    const all = snsComments();
+    const todo = all.filter((c) => c.reply.status === 'none' || c.reply.status === 'failed');
+    const by = q.get('status') === 'todo' ? todo : q.get('status') === 'done' ? all.filter((c) => !todo.includes(c)) : all;
+    const n = (ch: string) => todo.filter((c) => c.channel === ch).length;
+    const timing = { collectMin: 60, replyAfterMin: 10, checkEveryMin: 10, commentLateHours: 3 };
+    const st = snsReply();
+    return { ready: snsReady, counts: { todo: todo.length, ig: n('ig'), th: n('th') }, settings: { ...st, autoReply: Object.keys(st.channels).length > 0, timing }, items: by.filter((c) => !q.get('channel') || c.channel === q.get('channel')) };
+  }],
+];
+const SNS_WRITE: [RegExp, (b: Dict, method: string, ...m: string[]) => J][] = [
+  [/^sns\/tags$/, (b) => (S.set['demo:tags'] = (b.tags ?? []).slice(0, 5))],
+  [/^sns\/captions$/, () => [
+    { title: '달라진 점', caption: '매일 쓰는 자리부터 다시 짰어요.\n\n동선은 짧게, 수납은 넉넉하게. 문을 열면 달라진 게 바로 보여요.', hashtags: TAGS0 },
+    { title: '자재 이야기', caption: '손이 자주 닿는 곳은 관리가 쉬운 자재로 골랐어요.\n\n오래 써도 처음 같은 마감을 가장 먼저 생각했어요.', hashtags: TAGS0 },
+    { title: '짧게', caption: '빛이 잘 드는 집으로 바꿨어요.\n상담은 프로필 링크로 남겨 주세요.', hashtags: TAGS0 },
+  ]],
+  [/^sns\/comments\/sync$/, () => ({ fresh: 0, errors: [], accounts: 2 })],
+  [/^sns\/comments\/settings$/, (b) => {
+    const cur = clone(snsReply());
+    for (const k of ['tone', 'commentTarget', 'samples', 'signature', 'bannedWords']) if (b[k] !== undefined) cur[k] = b[k];
+    if (b.channel) {
+      if (b.on) cur.channels[b.channel] = nowIso();
+      else delete cur.channels[b.channel];
+    }
+    return (S.set['demo:reply'] = cur);
+  }],
+  [/^sns\/comments\/([^/]+)\/(reply|draft|skip|unskip)$/, (b, _m, id, what) => {
+    const l = clone(snsComments());
+    const c = l.find((x: Dict) => x.id === id);
+    if (!c) throw new Miss('지운 댓글이에요.');
+    if (what === 'reply') c.reply = { status: 'posted', body: b.body, at: nowIso(), error: null };
+    if (what === 'skip') c.reply = { status: 'skipped', body: null, at: nowIso(), error: null };
+    if (what === 'unskip') c.reply = { status: 'none', body: null, at: null, error: null };
+    S.set['demo:comments'] = l;
+    return c;
+  }],
+  [/^sns$/, (b) => snsSave(b)],
+  [/^sns\/([^/]+)\/retry$/, (_b, _m, id) => snsOne(id)],
+  [/^sns\/([^/]+)$/, (b, method, id) => {
+    const old = snsOne(id);
+    if (method !== 'DELETE') return snsSave(b, old);
+    S.set['demo:posts'] = snsPosts().filter((x) => x.id !== id);
+    return { ok: true };
+  }],
+];
+
 type Reader = (q: URLSearchParams, ...m: string[]) => J;
 const READ: [RegExp, Reader][] = [
+  ...SNS_READ,
   // 팀 초대장 (초대 링크는 모두 /login/join/demo-invite 하나로 열린다)
   [/^team\/invites\/open\/(.+)$/, () => {
     const i = (get('team/overview').invites as Dict[]).find((x) => x.state === 'PENDING');
@@ -836,8 +953,9 @@ const WRITE: [RegExp, Writer][] = [
   }],
   // 문자: 보내는 척만 한다
   [/^messages$/, () => ({ ok: true, status: 'SENT', demo: true })],
+  ...SNS_WRITE,
   // 진짜 바깥 서비스가 있어야 하는 것
-  [/^(?:meta-oauth|auth\/meta|designs\/[^/]+\/render|designs\/land|designs\/from-plan|place\/collect|sns)(?:\/|$)/, () => {
+  [/^(?:meta-oauth|auth\/meta|designs\/[^/]+\/render|designs\/land|designs\/from-plan|place\/collect|conn\/accounts|conn\/litly)(?:\/|$)/, () => {
     throw new Refuse('바깥 서비스와 이어지는 기능이라 데모에서는 쓸 수 없어요.');
   }],
   [/^(?:users\/[^/]+\/password|auth\/password|team\/members\/[^/]+\/password)$/, () => {

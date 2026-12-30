@@ -29,8 +29,21 @@ interface MktStoreRow {
   igUnanswered: number;
   series: { date: string; visitorReviews: number | null; blogReviews: number | null }[];
 }
+interface MktSettings {
+  tone: string;
+  autoPost: boolean;
+  postTags?: string[];
+  autoReply: boolean;
+  snsAuto: Partial<Record<'ig' | 'th', string>>;
+  nvAuto: Record<string, string>;
+  reviewTarget: 5 | 4 | 1;
+  commentTarget: 'all' | 'pos';
+  samples: string[];
+  signature: string;
+  bannedWords: string[];
+}
 interface MktSummary {
-  settings: { tone: string; autoPost: boolean };
+  settings: MktSettings;
   lastSync: { at: string | null; status: string; error: string | null } | null;
   kpi: {
     new7: { nv: number; ig: number; th: number };
@@ -401,7 +414,28 @@ function listInbox(ctx: Ctx) {
 const findItem = (id: string) => inbox().find((x) => x.id === id);
 
 // ── 설정 · 요약 ────────────────────────────────────────
-const SETTINGS: { tone: string; autoPost: boolean; postTags?: string[] } = { tone: '따뜻하고 짧게, 매장 이름을 넣어서 · 이모지는 한 개까지', autoPost: true };
+const SETTINGS: MktSettings = {
+  tone: '따뜻하고 짧게, 매장 이름을 넣어서 · 이모지는 한 개까지',
+  autoPost: true,
+  autoReply: true,
+  snsAuto: { ig: new Date().toISOString() },
+  nvAuto: Object.fromEntries(OPEN_STORES.slice(0, 3).map((s) => [s.id, new Date().toISOString()])),
+  reviewTarget: 4,
+  commentTarget: 'all',
+  samples: [],
+  signature: '',
+  bannedWords: [],
+};
+/** 매장마다 네이버 자동 답글을 달 수 있는지 (두 곳은 연결 안 된 모습을 보여 준다) */
+const nvStores = () =>
+  RV_STORES.map((s, i) => ({
+    storeId: s.id,
+    place: i !== 5,
+    account: i % 3 ? 'hq' : 'store',
+    login: i !== 4,
+    ok: i !== 4 && i !== 5,
+    why: i === 4 ? '로그인이 풀렸어요' : i === 5 ? '플레이스 주소가 없어요' : null,
+  }));
 
 /** 매장 지표 (방문자 · 블로그 리뷰 수, 별점) */
 function storeMetric(s: DemoStore) {
@@ -909,10 +943,27 @@ export const routes: Route[] = [
     if (x.replyStatus === 'none' || x.replyStatus === 'failed') x.replyStatus = 'drafting';
     return { body };
   }),
+  get('mkt/settings', () => ({ ...SETTINGS })),
+  get('mkt/nv-auto/stores', () => nvStores()),
   put('mkt/settings', (ctx: Ctx) => {
     if (typeof ctx.body?.tone === 'string') SETTINGS.tone = ctx.body.tone;
     if (typeof ctx.body?.autoPost === 'boolean') SETTINGS.autoPost = ctx.body.autoPost;
-    if (Array.isArray(ctx.body?.postTags)) SETTINGS.postTags = ctx.body.postTags as string[];
+    const b = (ctx.body ?? {}) as Partial<MktSettings> & { snsCh?: 'ig' | 'th'; nvStoreId?: string };
+    const now = new Date().toISOString();
+    if (Array.isArray(b.postTags)) SETTINGS.postTags = b.postTags;
+    if (Array.isArray(b.samples)) SETTINGS.samples = b.samples;
+    if (Array.isArray(b.bannedWords)) SETTINGS.bannedWords = b.bannedWords;
+    if (typeof b.signature === 'string') SETTINGS.signature = b.signature;
+    if (b.reviewTarget) SETTINGS.reviewTarget = b.reviewTarget;
+    if (b.commentTarget) SETTINGS.commentTarget = b.commentTarget;
+    if (b.snsCh) {
+      if (b.snsAuto) SETTINGS.snsAuto[b.snsCh] = now;
+      else delete SETTINGS.snsAuto[b.snsCh];
+    }
+    if (b.nvStoreId) {
+      if (b.nvAuto) SETTINGS.nvAuto[b.nvStoreId] = now;
+      else delete SETTINGS.nvAuto[b.nvStoreId];
+    }
     return { ...SETTINGS };
   }),
   get('mkt/growth', (ctx: Ctx) => growth(ctx.query.get('unit') || 'week')),

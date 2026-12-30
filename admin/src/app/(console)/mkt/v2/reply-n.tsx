@@ -21,6 +21,7 @@ import {
 } from '@the-besir/ui';
 import { api } from '@the-besir/web/client';
 import { useOption } from '@/design/options';
+import { ChannelMark } from '@/components/channel-mark';
 import { storeShort } from '@/design/brand';
 import { ExportModal } from '../../sales/export';
 import {
@@ -49,6 +50,7 @@ import {
   pctOf,
 } from './mkt-ui';
 import './reply-n.css';
+import './set-n.css';
 
 /**
  * 마케팅 > 댓글 관리 (/mkt/reply) 2차.
@@ -152,6 +154,18 @@ function Tags({ x, status = true }: { x: InboxItem; status?: boolean }) {
         <Lvl t={[`아쉬움${x.aiNote ? ` · ${x.aiNote}` : ''}`, 'warn']} />
       ) : null}
       {x.needsHq ? <Lvl t={['본사 확인 필요', 'warn']} /> : null}
+      {x.autoAt ? (
+        <span title="AI 가 말투 설정대로 답글을 써서 이 시각에 바로 달아요 (먼저 승인 요청하거나 직접 달면 그쪽이 우선)">
+          <Lvl
+            t={[
+              Date.parse(x.autoAt) <= Date.now()
+                ? '자동 답글 다는 중'
+                : `자동 답글 ${dtShort(x.autoAt).split(' ')[1]}`,
+              'ok',
+            ]}
+          />
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -367,6 +381,8 @@ export function ReplyN() {
   const [pick, setPick] = useState<string | null>(null);
   const idx = useRef(0);
   const [toneEdit, setToneEdit] = useState(false);
+  const [nvEdit, setNvEdit] = useState(false);
+  const [autoEdit, setAutoEdit] = useState(false);
   const phone = usePhone();
   /** 폰: 조절 줄 '⋯' 메뉴 · 답글 달 것 '거르기' 펼침 */
   const [menu, setMenu] = useState(false);
@@ -439,10 +455,41 @@ export function ReplyN() {
       changed();
     }
   };
-  const saveSettings = async (b: { tone?: string; autoPost?: boolean }) => {
+  const saveSettings = async (b: {
+    tone?: string;
+    autoPost?: boolean;
+    autoReply?: boolean;
+    nvStoreId?: string;
+    nvAuto?: boolean;
+    snsCh?: 'ig' | 'th';
+    snsAuto?: boolean;
+    reviewTarget?: 5 | 4 | 1;
+    commentTarget?: 'all' | 'pos';
+  }) => {
     try {
       await api('mkt/settings', { method: 'PUT', body: b });
       reload();
+      changed();
+      if (b.nvStoreId && b.nvAuto != null) {
+        const nm = storeShort(
+          (rows ?? []).find((s) => s.id === b.nvStoreId)?.name ?? '',
+        );
+        toast(
+          b.nvAuto
+            ? `${nm} 네이버 리뷰: 이제부터 들어온 리뷰를 가져오고 10분 뒤에 AI 답글을 자동으로 달아요`
+            : `${nm} 네이버 리뷰 자동 답글을 껐어요`,
+        );
+      }
+      if (b.snsCh && b.snsAuto != null) {
+        const nm = b.snsCh === 'ig' ? '인스타' : '스레드';
+        toast(
+          b.snsAuto
+            ? `${nm}: 이제부터 달린 댓글을 가져오고 10분 뒤에 AI 답글을 자동으로 달아요`
+            : `${nm} 댓글 자동 답글을 껐어요`,
+        );
+      }
+      if (b.reviewTarget != null || b.commentTarget != null)
+        toast('자동 답글 대상을 바꿨어요');
       if (b.autoPost != null)
         toast(
           b.autoPost
@@ -542,6 +589,10 @@ export function ReplyN() {
   const k = d?.kpi;
   const st = d?.settings;
   const auto = st?.autoPost ?? true;
+  const snsAuto = st?.snsAuto ?? {};
+  const nvAuto = st?.nvAuto ?? {};
+  const nvOn = S.filter((s) => nvAuto[s.id]).length;
+  const selStore = sel ? S.find((s) => s.id === sel) : undefined;
   const sync = d?.lastSync;
   const oldest = todoAll?.length ? Math.max(...todoAll.map(waitDays)) : null;
   const failed = k ? Math.max(0, k.todo - k.noDraft - k.drafts) : 0;
@@ -598,17 +649,11 @@ export function ReplyN() {
         <div className="tb-mkt-ctl-r">
           <button
             type="button"
-            className="tb-btn tb-mkt-rp-acct"
-            onClick={() => router.push(MKT_PAGES.acct)}
-          >
-            <Icon name="lock" size={16} />
-            계정 · 로그인
-          </button>
-          <button
-            type="button"
             className="tb-btn tb-mkt-rp-sync"
             disabled={syncing}
-            aria-label={phone ? (syncing ? '가져오는 중' : '새로고침') : undefined}
+            aria-label={
+              phone ? (syncing ? '가져오는 중' : '새로고침') : undefined
+            }
             onClick={() => void syncNow()}
           >
             <Icon name="refresh" size={16} />
@@ -631,8 +676,12 @@ export function ReplyN() {
                   <ul className="tb-pop-list">
                     {(
                       [
-                        ['reply', '답글 말투', () => setToneEdit(true)],
-                        ['lock', '계정 · 로그인', () => router.push(MKT_PAGES.acct)],
+                        ['reply', '답글 설정', () => router.push('/mkt/set?tab=reply')],
+                        [
+                          'lock',
+                          '계정 · 로그인',
+                          () => router.push('/mkt/set?tab=acct'),
+                        ],
                         ['download', '엑셀 다운로드', () => setXls(true)],
                       ] as const
                     ).map(([ic, t, fn]) => (
@@ -656,6 +705,41 @@ export function ReplyN() {
             </div>
           ) : null}
         </div>
+      </div>
+
+      <div className="tb-mset-line">
+        <span>
+          <em>자동 답글</em>
+          <ChannelMark ch="nv" size={18} label="네이버" />{' '}
+          {selStore ? (
+            <>
+              <b>{storeShort(selStore.name)}</b>{' '}
+              <NvSwitch
+                on={!!nvAuto[selStore.id]}
+                name={storeShort(selStore.name)}
+                onChange={(on) => void saveSettings({ nvStoreId: selStore.id, nvAuto: on })}
+              />
+            </>
+          ) : (
+            <b>{n0(nvOn)}곳</b>
+          )}
+          <i />
+          <ChannelMark ch="ig" size={18} label="인스타그램" />{' '}
+          <b>{snsAuto.ig ? '켜짐' : '꺼짐'}</b>
+          <i />
+          <ChannelMark ch="th" size={18} label="스레드" />{' '}
+          <b>{snsAuto.th ? '켜짐' : '꺼짐'}</b>
+        </span>
+        <button
+          type="button"
+          className="tb-btn"
+          onClick={() => router.push('/mkt/set?tab=reply')}
+        >
+          <Icon name="settings" size={16} />
+          <span>
+            <span className="tb-mset-pc">답글 </span>설정
+          </span>
+        </button>
       </div>
 
       {sync?.status === 'FAILED' && sync.error ? (
@@ -728,23 +812,6 @@ export function ReplyN() {
                 {k?.total30 ? `${pctOf(k.posted30, k.total30)}%` : '—'}
               </dd>
             </div>
-            <div>
-              <dt>승인한 답글 자동 등록</dt>
-              <dd className="tb-mkt-rp-auto">
-                <span>{auto ? '켜짐' : '꺼짐'}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={auto}
-                  aria-label="승인한 답글 자동 등록"
-                  title="켜 두면 승인함에서 승인한 답글을 인스타 · 스레드는 Meta 공식 API 로, 네이버는 맥미니 수집기가 스마트플레이스에 바로 달아요"
-                  className={`tb-mkt-rp-sw ${auto ? 'is-on' : ''}`}
-                  onClick={() => void saveSettings({ autoPost: !auto })}
-                >
-                  <i />
-                </button>
-              </dd>
-            </div>
           </dl>
         </div>
         <div className="tb-hero-c">
@@ -794,14 +861,6 @@ export function ReplyN() {
                     : '초안 없는 것 AI 초안 (최대 10건)'}
               </button>
             ) : null}
-            <button
-              type="button"
-              className="tb-btn tb-mkt-rp-tone"
-              onClick={() => setToneEdit(true)}
-              title={st?.tone ? `지금 말투: ${st.tone}` : undefined}
-            >
-              답글 말투
-            </button>
           </>
         }
       >
@@ -838,7 +897,9 @@ export function ReplyN() {
               onClick={() => setFlt((v) => !v)}
             >
               채널 · 순서
-              {ch !== 'all' || sort !== 'hot' ? <i aria-label="바꾼 조건 있음" /> : null}
+              {ch !== 'all' || sort !== 'hot' ? (
+                <i aria-label="바꾼 조건 있음" />
+              ) : null}
               <Icon name="chevD" size={16} />
             </button>
           ) : null}
@@ -943,6 +1004,24 @@ export function ReplyN() {
             setToneEdit(false);
             toast('답글 말투를 저장했어요');
           }}
+        />
+      ) : null}
+      {autoEdit && st ? (
+        <AutoReplyDialog
+          st={st}
+          nvOn={nvOn}
+          stores={S.length}
+          onClose={() => setAutoEdit(false)}
+          onNv={() => (setAutoEdit(false), setNvEdit(true))}
+          onChange={saveSettings}
+        />
+      ) : null}
+      {nvEdit ? (
+        <NvAutoDialog
+          S={S}
+          on={nvAuto}
+          onClose={() => setNvEdit(false)}
+          onChange={(id, on) => saveSettings({ nvStoreId: id, nvAuto: on })}
         />
       ) : null}
       {xls && (
@@ -1497,6 +1576,283 @@ function StorePanel({
         </div>
       ) : null}
     </TbPanel>
+  );
+}
+
+/* ---------- 자동 답글 설정: 주기 · 채널마다 켜기 · 대상 (더비서 라이트와 같은 규칙) ---------- */
+/** 서버 sns-rules.ts AUTO_REPLY_TIMING 과 같은 값 */
+export const AUTO_TIMING = {
+  collectMin: 60,
+  replyAfterMin: 10,
+  checkEveryMin: 10,
+  commentLateHours: 3,
+};
+export const REVIEW_TARGETS: TbOption[] = [
+  { value: '5', label: '좋은 리뷰 중 5점만' },
+  { value: '4', label: '좋은 리뷰 중 4점 이상' },
+  { value: '1', label: '좋은 리뷰 모두 (별점 상관없이)' },
+];
+export const COMMENT_TARGETS: TbOption[] = [
+  { value: 'all', label: '질문 빼고 모든 댓글' },
+  { value: 'pos', label: '좋은 댓글만' },
+];
+
+function AutoReplyDialog({
+  st,
+  nvOn,
+  stores,
+  onClose,
+  onNv,
+  onChange,
+}: {
+  st: MktSummary['settings'];
+  nvOn: number;
+  stores: number;
+  onClose: () => void;
+  onNv: () => void;
+  onChange: (b: {
+    snsCh?: 'ig' | 'th';
+    snsAuto?: boolean;
+    reviewTarget?: 5 | 4 | 1;
+    commentTarget?: 'all' | 'pos';
+  }) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState('');
+  const sns = st.snsAuto ?? {};
+  const flip = (ch: 'ig' | 'th') => {
+    setBusy(ch);
+    void onChange({ snsCh: ch, snsAuto: !sns[ch] }).finally(() => setBusy(''));
+  };
+  const h = AUTO_TIMING.collectMin / 60;
+  return (
+    <MktDialog
+      title="자동 답글 설정"
+      onClose={onClose}
+      foot={
+        <button type="button" className="tb-btn" onClick={onClose} data-first>
+          닫기
+        </button>
+      }
+    >
+      <p className="tb-mkt-rp-nv-help">
+        채널마다 켜고 꺼요. 켠 뒤에 들어온 리뷰 · 댓글부터 말투 설정대로 승인
+        없이 달아요. 질문 · 부정 · 아쉬움은 늘 직접 답해 주세요.
+      </p>
+      <dl className="tb-mkt-rp-time">
+        <dt>가져오기</dt>
+        <dd>{h}시간마다 (네이버 · 인스타 · 스레드 모두)</dd>
+        <dt>답글 달기</dt>
+        <dd>
+          가져오고 {AUTO_TIMING.replyAfterMin}분 뒤, {AUTO_TIMING.checkEveryMin}
+          분마다 확인할 때
+        </dd>
+        <dt>실제로 달리는 때</dt>
+        <dd>
+          리뷰 · 댓글이 쓰이고 {h}시간 ~ {h}시간{' '}
+          {AUTO_TIMING.replyAfterMin + AUTO_TIMING.checkEveryMin}분 뒤쯤
+        </dd>
+        <dt>늦은 댓글</dt>
+        <dd>
+          가져오고 {AUTO_TIMING.commentLateHours}시간 넘게 지난 댓글에는 달지
+          않아요
+        </dd>
+      </dl>
+      <ul className="tb-mkt-rp-nv">
+        {(['ig', 'th'] as const).map((ch) => (
+          <li key={ch}>
+            <span className="tb-mkt-rp-nv-name">
+              <span>{ch === 'ig' ? '인스타그램' : '스레드'}</span>
+              <small className="tb-mkt-rp-nv-st">댓글에 달아요</small>
+            </span>
+            <span className="tb-mkt-rp-auto">
+              <span>{sns[ch] ? '켜짐' : '꺼짐'}</span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!!sns[ch]}
+                aria-label={`${ch === 'ig' ? '인스타' : '스레드'} 댓글 자동 답글`}
+                disabled={!!busy}
+                className={`tb-mkt-rp-sw ${sns[ch] ? 'is-on' : ''}`}
+                onClick={() => flip(ch)}
+              >
+                <i />
+              </button>
+            </span>
+          </li>
+        ))}
+        <li>
+          <span className="tb-mkt-rp-nv-name">
+            <span>네이버 플레이스</span>
+            <small className="tb-mkt-rp-nv-st">
+              리뷰에 달아요 · 매장마다 켜요
+            </small>
+          </span>
+          <span className="tb-mkt-rp-auto">
+            <span>
+              {n0(nvOn)} / {n0(stores)}곳 켜짐
+            </span>
+            <button type="button" className="tb-link" onClick={onNv}>
+              매장별 설정
+            </button>
+          </span>
+        </li>
+      </ul>
+      <div className="tb-mkt-rp-tgt">
+        <TbSelect
+          label="리뷰는 어디에 달까요"
+          value={String(st.reviewTarget ?? 4)}
+          options={REVIEW_TARGETS}
+          onChange={(v) =>
+            void onChange({ reviewTarget: Number(v) as 5 | 4 | 1 })
+          }
+        />
+        <TbSelect
+          label="댓글은 어디에 달까요"
+          value={st.commentTarget ?? 'all'}
+          options={COMMENT_TARGETS}
+          onChange={(v) =>
+            void onChange({ commentTarget: v === 'pos' ? 'pos' : 'all' })
+          }
+        />
+      </div>
+    </MktDialog>
+  );
+}
+
+/* ---------- 네이버 리뷰 자동 답글: 매장별 스위치 ---------- */
+export const NV_AUTO_HELP =
+  '켜 둔 매장의 네이버 리뷰에 말투 설정대로 AI 답글을 써서 승인 없이 스마트플레이스에 달아요. 리뷰는 1시간마다 가져오고, 가져온 뒤 10분이 지나 10분마다 확인할 때 달아요(켠 뒤에 들어온 30일 안 리뷰만). 질문 · 부정 · 아쉬움 리뷰는 빼고(직접 답해 주세요), 별점 기준은 자동 답글 설정의 대상을 따라요';
+
+export function NvSwitch({
+  on,
+  name,
+  disabled,
+  onChange,
+}: {
+  on: boolean;
+  name: string;
+  disabled?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      disabled={disabled}
+      aria-label={`${name} 네이버 리뷰 자동 답글`}
+      title={NV_AUTO_HELP}
+      className={`tb-mkt-rp-sw ${on ? 'is-on' : ''}`}
+      onClick={() => onChange(!on)}
+    >
+      <i />
+    </button>
+  );
+}
+
+export interface NvLink {
+  storeId: string;
+  place: boolean;
+  account: 'store' | 'hq' | null;
+  login: boolean;
+  ok: boolean;
+  why: string | null;
+}
+
+/** 네이버 플레이스 연동 상태: 연동됨(어느 계정으로) · 안 됨(까닭과 고치러 가는 곳) */
+export function NvLinkTag({
+  x,
+  loading,
+  storeId,
+}: {
+  x?: NvLink;
+  loading: boolean;
+  storeId: string;
+}) {
+  if (loading) return <small className="tb-mkt-rp-nv-st">연동 확인 중</small>;
+  if (!x) return <small className="tb-mkt-rp-nv-st">연동 정보 없음</small>;
+  if (x.ok)
+    return (
+      <small className="tb-mkt-rp-nv-st">
+        <Lvl t={['네이버 연동됨', 'ok']} />{' '}
+        {x.account === 'store' ? '매장 계정' : '본사 계정'}
+      </small>
+    );
+  return (
+    <small className="tb-mkt-rp-nv-st">
+      <Lvl t={['연동 안 됨', 'warn']} /> {x.why}{' '}
+      <a
+        className="tb-link"
+        href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}${x.place ? '/mkt/set?tab=acct' : `/stores?store=${storeId}`}`}
+      >
+        {x.place ? '계정 · 로그인' : '매장 정보'}
+      </a>
+    </small>
+  );
+}
+
+function NvAutoDialog({
+  S,
+  on,
+  onClose,
+  onChange,
+}: {
+  S: Store[];
+  on: Record<string, string>;
+  onClose: () => void;
+  onChange: (id: string, on: boolean) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState('');
+  // 매장마다 답글을 달 수 있는지 (플레이스 주소 · 맥미니 스마트플레이스 로그인)
+  const [link, setLink] = useState<Record<string, NvLink> | null>(null);
+  useEffect(() => {
+    api<NvLink[]>('mkt/nv-auto/stores')
+      .then((L) => setLink(Object.fromEntries(L.map((x) => [x.storeId, x]))))
+      .catch(() => setLink({}));
+  }, []);
+  const flip = (id: string, v: boolean) => {
+    setBusy(id);
+    void onChange(id, v).finally(() => setBusy(''));
+  };
+  return (
+    <MktDialog
+      title="네이버 리뷰 자동 답글"
+      onClose={onClose}
+      foot={
+        <button type="button" className="tb-btn" onClick={onClose} data-first>
+          닫기
+        </button>
+      }
+    >
+      <p className="tb-mkt-rp-nv-help">{NV_AUTO_HELP}</p>
+      <ul className="tb-mkt-rp-nv">
+        {S.map((s) => (
+          <li key={s.id}>
+            <span className="tb-mkt-rp-nv-name">
+              <span>
+                {storeShort(s.name)}
+                {s.type === 'DIRECT' ? <small>직영</small> : null}
+              </span>
+              <NvLinkTag
+                x={link ? link[s.id] : undefined}
+                loading={!link}
+                storeId={s.id}
+              />
+            </span>
+            <span className="tb-mkt-rp-auto">
+              <span>{on[s.id] ? '켜짐' : '꺼짐'}</span>
+              <NvSwitch
+                on={!!on[s.id]}
+                name={storeShort(s.name)}
+                // 연동이 안 된 매장은 켤 수 없다 (켜 둔 것은 끌 수 있게)
+                disabled={!!busy || (!on[s.id] && !link?.[s.id]?.ok)}
+                onChange={(v) => flip(s.id, v)}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </MktDialog>
   );
 }
 

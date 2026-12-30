@@ -171,7 +171,7 @@ select { padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg x
 textarea { min-height: 88px; resize: vertical; }
 input::placeholder, textarea::placeholder { color: var(--tb-text-3); }
 input:not([type='checkbox']):not([type='radio']):hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { background-color: var(--cool-200); }
-input:not([type='checkbox']):not([type='radio']):focus, select:focus, textarea:focus { border-color: var(--tb-text) !important; background-color: var(--white) !important; }
+input:not([type='checkbox']):not([type='radio']):focus, select:focus, textarea:focus { outline: none; border-color: var(--tb-text) !important; background-color: var(--white) !important; }
 input:disabled, select:disabled, textarea:disabled { color: var(--tb-text-2); }
 input[type='checkbox'], input[type='radio'] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--tb-accent); }
 /* 체크박스: 브라우저 기본 대신 Tabler check · minus 로 그린다. 바탕색을 바꾸려면 --ck 만 바꾼다 */
@@ -239,7 +239,7 @@ table { border-collapse: collapse; }
 body:has(.modal.show) { overflow: hidden; }
 
 /* ===== 안내 ===== */
-#toast { position: fixed; bottom: 32px; left: 50%; z-index: 200; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: var(--tb-r-m); background: var(--cool-900); box-shadow: var(--tb-shadow-pop); font: var(--tb-body-xs); color: var(--white); opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity 0.16s, transform 0.16s; }
+#toast { position: fixed; bottom: 32px; left: 50%; z-index: 200; width: max-content; max-width: calc(100vw - 32px); word-break: keep-all; padding: 12px 20px; border-radius: var(--tb-r-m); background: var(--cool-900); box-shadow: var(--tb-shadow-pop); font: var(--tb-body-xs); color: var(--white); opacity: 0; pointer-events: none; transform: translate(-50%, 8px); transition: opacity 0.16s, transform 0.16s; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 .bnav2 { display: none; }
 
@@ -535,4 +535,55 @@ dl.kv dd { margin: 0; }
   .lk3 .vw button { min-height: 44px; }
   .lk3 .dr { top: 72px; right: 8px; bottom: 76px; left: 8px; max-height: none; }
   .lk3.clean .stg { right: 0; bottom: 72px; left: 0; }
+}
+
+/* 줄이 적은 설정 표: 위아래 여백을 줄여 한눈에 (마케팅 설정) */
+.main table.lk-dense :is(th, td) { padding-block: 8px; }
+
+/* 좁은 화면에서만 보이는 칸 이름 (표 머리줄을 감출 때) */
+.lk-m-only {
+  display: none;
+}
+
+/* 좁은 화면: 가로로 넓은 표(연결 · 계정 · 문의 폼 링크)를 줄마다 접어 버튼이 화면 밖으로 밀리지 않게.
+   칸은 한 줄로 흐르고, lk-m-full 칸은 한 줄을 다 쓴다. 머리줄은 감춘다 */
+@media (max-width: 860px) {
+  table.lk-mtable,
+  table.lk-mtable tbody {
+    display: block;
+    width: 100%;
+  }
+  table.lk-mtable thead {
+    display: none;
+  }
+  table.lk-mtable tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--tb-line);
+  }
+  table.lk-mtable tr:last-child {
+    border-bottom: 0;
+  }
+  table.lk-mtable td {
+    display: block;
+    padding: 0 !important;
+    border: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+  }
+  table.lk-mtable td.lk-m-full {
+    flex-basis: 100%;
+  }
+  table.lk-mtable td.lk-m-end {
+    margin-left: auto;
+  }
+  .lk-m-only {
+    display: inline;
+  }
 }

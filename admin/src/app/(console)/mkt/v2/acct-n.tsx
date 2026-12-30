@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { CONN_STATUS_LABEL } from '@the-besir/shared';
 import { Icon, TbPanel, TbSection, toast } from '@the-besir/ui';
 import { api } from '@the-besir/web/client';
+import { ChannelMark } from '@/components/channel-mark';
 import { useOption } from '@/design/options';
 import { storeShort } from '@/design/brand';
 import { igHandle, openStores, type Store } from '../common';
@@ -47,8 +48,18 @@ type It = { r: Row; k: Ch; v: Cell; c?: Conn };
 type St = Tone | 'miss';
 type KindOf = (r: Row, k: Ch) => St;
 
-const MARK: Record<Ch, string> = { naver_place: 'N', instagram: 'IG', threads: '@', kakao_channel: 'K' };
-const SHORT: Record<Ch, string> = { naver_place: '네이버', instagram: '인스타', threads: '스레드', kakao_channel: '카카오톡' };
+const MARK: Record<Ch, 'nv' | 'ig' | 'th' | 'kk'> = {
+  naver_place: 'nv',
+  instagram: 'ig',
+  threads: 'th',
+  kakao_channel: 'kk',
+};
+const SHORT: Record<Ch, string> = {
+  naver_place: '네이버',
+  instagram: '인스타',
+  threads: '스레드',
+  kakao_channel: '카카오톡',
+};
 /** 칸 상태 → 점 색: 빨강 손볼 곳 · 주황 확인 전 · 초록 연결 · 회색 해당 없음 */
 const toneOf = (v: Cell): Tone => (v.cls === 'red' ? 'risk' : v.cls === 'yel' ? 'warn' : v.cls === 'grn' || v.cls === 'blu' ? 'ok' : 'off');
 const nm = (r: Row) => (r.id === 'hq' ? '본사' : storeShort(r.name));
@@ -56,8 +67,8 @@ const dt = (iso: string) => new Date(iso).toLocaleString('ko-KR', { month: 'nume
 
 function Mark({ k }: { k: Ch }) {
   return (
-    <span className="tb-mka-mk" aria-hidden="true">
-      {MARK[k]}
+    <span className="tb-mka-mk">
+      <ChannelMark ch={MARK[k]} size={20} />
     </span>
   );
 }
