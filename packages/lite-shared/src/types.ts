@@ -78,6 +78,8 @@ export interface ToneSettings {
   emoji: boolean;
   signature: string;
   bannedWords: string[];
+  /** 게시글에 늘 넣는 해시태그 (# 없이) */
+  postTags?: string[];
   autoReply: { enabled: boolean; minRating: number; at: string /** HH:mm 또는 now(바로) */ };
 }
 
@@ -493,3 +495,6 @@ export interface AdminConnection {
   lastSyncAt: string | null;
   error: string | null;
 }
+
+/** 인스타가 게시글 하나에 받는 해시태그 수 */
+export const MAX_HASHTAGS = 5;

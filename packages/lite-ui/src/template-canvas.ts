@@ -10,13 +10,14 @@ const FONT = "'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic
 
 /** 틀 · 사진 주소 → 그림 (저장소 주소면 같은 출처 프록시로) */
 export function loadImage(src: string, proxy = true): Promise<HTMLImageElement> {
-  const url = proxy && /^https?:\/\//.test(src) ? `/api/files/proxy?url=${encodeURIComponent(src)}` : src;
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';
+    // 데모에는 사진을 대신 받아 주는 서버가 없어 바로 받는다
+    if (proxy && /^https?:\/\//.test(src)) img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('그림을 불러오지 못했어요.'));
-    img.src = url;
+    img.src = src;
   });
 }
 

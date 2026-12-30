@@ -84,7 +84,9 @@ export async function uploadFile(f: File) {
   fd.append('', f);
   const up = await fetch(r.uploadUrl, { method: 'PUT', body: fd });
   if (!up.ok) throw new Error(`올리지 못했어요 (${up.status})`);
-  return r;
+  // 데모: 방금 올린 사진을 이 탭에서 다시 쓴다
+  const url = (window as unknown as { __demoFiles?: Record<string, string> }).__demoFiles?.[r.id];
+  return url ? { ...r, url } : r;
 }
 export interface Target {
   key: string;
@@ -107,7 +109,25 @@ const PST_LOC: Record<string, [string, string[]]> = {
 };
 export const PST_BASE =
   '{지역} 오늘 점심 뭐 먹을지 고민이면 쭈꾸미 어때요 🐙\n철판에서 지글지글 볶다가 불향 올라올 때 한 입, 마지막엔 깍두기볶음밥까지 꼭이에요.\n{동네} 근처면 가볍게 들르기 좋아요.\n\n📍 {매장}\n⏰ {영업시간}';
-export const PST_TAGS = '#{지역}맛집 #{지역}쭈꾸미맛집 #{지역}점심맛집 #{지역}저녁맛집 #{지역}웨이팅맛집 #{지역}맘 #{지역}맘카페 #{동네}맛집 #{동네2}맛집 #안성깍두기 #쭈꾸미';
+/** 인스타는 게시물 하나에 해시태그를 5개까지만 받는다 */
+export const PST_TAG_MAX = 5;
+export const PST_TAGS = '#{지역}맛집 #{지역}쭈꾸미맛집 #{지역}점심맛집 #{동네}맛집 #안성깍두기';
+/** '#a #b' 글 → ['a', 'b'] (# 없이, 겹치는 것 빼고) */
+export const pstTagList = (s: string | null | undefined): string[] => [
+  ...new Set(
+    String(s ?? '')
+      .split(/[\s,]+/)
+      .map((x) => x.replace(/^#+/, '').trim())
+      .filter(Boolean),
+  ),
+];
+/** 태그 목록 → 매장 글 끝에 붙일 '#a #b' 줄 ({지역} 같은 단어는 매장 것으로) */
+export const pstTagLine = (tags: string[], v?: Vars) => {
+  const line = tags.map((t) => `#${t}`).join(' ');
+  return v ? pstFill(line, v) : line;
+};
+/** 글 안 해시태그 개수 */
+export const pstTagCount = (s: string) => (String(s).match(/(^|\s)#[^\s#]+/g) ?? []).length;
 export const PST_SLOT: Record<Slot, [string, string, 'image' | 'video' | 'any', number]> = {
   post: ['인스타 게시물', '사진 최대 10장 · 4:5 또는 1:1 추천', 'image', 10],
   reel: ['인스타 릴스', '세로 영상 1개 · 9:16 · 60MB까지', 'video', 1],
@@ -162,7 +182,7 @@ export function pstVars(t: Target): Vars {
   const s0 = t.hq ? t.stores.find((x) => x.name === '본점') || t.stores[0] : t.stores[0];
   const L = (s0 && PST_LOC[s0.name]) || [pstArea(s0), []];
   return {
-    매장: '안성깍두기 ' + (t.hq ? '본점' : t.stores.map((x) => x.name).join(' · ')),
+    매장: '안성깍두기 ' + (t.hq ? '본점' : t.stores.map((x) => x.name.replace(/^안성깍두기 /, '')).join(' · ')),
     지역: L[0],
     동네: L[1][0] || L[0],
     동네2: L[1][1] || '',

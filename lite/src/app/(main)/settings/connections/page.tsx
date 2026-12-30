@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ConnectSheet } from '@/components/connect-sheet';
 import { SettingsGroup } from '@/components/settings-ui';
+import { PostDraftBar } from '@/components/post-draft-bar';
 import { PageHeader } from '@/components/shell';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
@@ -89,6 +90,7 @@ export default function ConnectionsPage() {
   return (
     <div className="max-w-2xl lg:mx-auto">
       <PageHeader title="채널 연결" sub="연결한 채널의 리뷰 · 댓글 · 매출이 한곳에 모여요" back="/settings" />
+      <PostDraftBar className="mb-5" />
       <div className="flex flex-col lg:gap-5">
         {groups.map((g, gi) => (
           <SettingsGroup

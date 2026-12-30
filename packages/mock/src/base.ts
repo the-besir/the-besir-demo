@@ -78,6 +78,8 @@ const escXml = (t: string) => t.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};
  * 데모 그림: 색 · 글자가 들어간 SVG 를 data: 주소로 바로 만든다 (서버 없이 정적 사이트에서도 보이게).
  * 디자이너가 실제 사진으로 바꾸기 쉽게 한곳에서 만든다.
  */
+/** 이 탭에서 올린 사진 (packages/web 의 demo-fetch 가 넣는다). 없으면 undefined */
+export const upImg = (id: string) => (globalThis as { __demoFiles?: Record<string, string> }).__demoFiles?.[id];
 export const img = (seed: string, label = '', w = 800, h = 800) => {
   let n = 0;
   for (const c of seed) n = (n * 31 + c.charCodeAt(0)) >>> 0;

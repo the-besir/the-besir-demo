@@ -62,7 +62,7 @@ export interface Api {
   stores(): Promise<Store[]>;
   searchPlaces(q: string): Promise<PlaceHit[]>;
   createStore(v: { name: string; industry: Industry; address: string; placeId: string | null }): Promise<Store>;
-  updateStore(id: string, v: Partial<Store>): Promise<Store>;
+  updateStore(id: string, v: Partial<Omit<Store, 'tone'>> & { tone?: Partial<Store['tone']> }): Promise<Store>;
   home(storeId: string): Promise<HomeSummary>;
   analytics(storeId: string, days: number): Promise<Analytics>;
   /** 배달앱 매출. from · to 는 YYYY-MM-DD */

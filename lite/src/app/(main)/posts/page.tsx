@@ -4,6 +4,7 @@ import { ago, num, POST_CHANNEL_LABEL, type Post } from '@lite/shared';
 import { ExternalLink, Badge, Button, Empty, Segmented, Sheet, Skeleton, useToast, CalendarClock, Eye, Heart, MessageCircle, RotateCw, Sparkles, Trash } from '@lite/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { PostDraftBar } from '@/components/post-draft-bar';
 import { PageHeader } from '@/components/shell';
 import { api } from '@/lib/api';
 import { useApp } from '@/lib/app-context';
@@ -60,6 +61,8 @@ export default function PostsPage() {
           </div>
         }
       />
+
+      <PostDraftBar canClear className="mb-5" />
 
       {/* 휴대폰: 만들기 안내 + 버튼 한 덩어리 */}
       <div className="lt-box mb-5 lg:hidden">
