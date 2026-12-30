@@ -48,6 +48,48 @@
   outline-offset: 2px;
 }
 
+/* ===== 네이버 리뷰 자동 답글: 매장별 스위치 창 ===== */
+.tb-mkt-rp-nv-help {
+  margin: 0 0 12px;
+  color: var(--tb-text-2);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.tb-mkt-rp-nv {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tb-mkt-rp-nv li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-top: 1px solid var(--tb-line);
+}
+.tb-mkt-rp-nv li {
+  padding: 8px 0;
+}
+.tb-mkt-rp-nv-name {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.tb-mkt-rp-nv-name > span > small {
+  margin-left: 6px;
+  color: var(--tb-text-3);
+}
+.tb-mkt-rp-nv-st {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: var(--tb-text-2);
+  word-break: keep-all;
+}
+
 /* ===== 윗부분 오른쪽: 머리 · 단계는 한 줄 다 쓰고, 나눔 · 채널은 나란히 ===== */
 .tb-mkt-rp-hero .tb-hero-c {
   display: grid;
@@ -470,7 +512,8 @@
   box-shadow: none !important;
 }
 .tb .tb-mkt-ta.tb-mkt-rp-ta:focus {
-  box-shadow: 0 0 0 2px var(--tb-line-strong) !important;
+  background-color: var(--white) !important;
+  box-shadow: var(--tb-field-focus) !important;
 }
 .tb .tb-mkt-ta.tb-mkt-rp-ta:disabled {
   color: var(--tb-text-2);
@@ -547,7 +590,9 @@
 .tb-mkt-rp-st-h,
 .tb-mkt-rp-st-r {
   display: grid;
-  grid-template-columns: minmax(136px, 1.2fr) minmax(136px, 1fr) minmax(136px, 1fr) minmax(176px, 1fr) 136px;
+  grid-template-columns:
+    minmax(136px, 1.2fr) minmax(136px, 1fr) minmax(136px, 1fr)
+    minmax(176px, 1fr) 136px;
   column-gap: 16px;
   align-items: center;
   margin: 0 -8px;
@@ -649,7 +694,9 @@
   }
   .tb-mkt-rp-st-h,
   .tb-mkt-rp-st-r {
-    grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) minmax(112px, 1fr) 96px;
+    grid-template-columns:
+      minmax(120px, 1fr) minmax(120px, 1fr) minmax(112px, 1fr)
+      96px;
   }
   .tb-mkt-rp-st-h > :nth-child(4),
   .tb-mkt-rp-st-r > :nth-child(4) {
@@ -778,7 +825,9 @@
   html[data-tb='n'] .tb-mkt-rp-act > .tb-btn-text {
     order: 9;
   }
-  html[data-tb='n'] .tb-mkt-rp-act > .tb-btn-text:not(.tb-btn-text ~ .tb-btn-text) {
+  html[data-tb='n']
+    .tb-mkt-rp-act
+    > .tb-btn-text:not(.tb-btn-text ~ .tb-btn-text) {
     margin-left: -8px;
   }
 }
@@ -922,4 +971,28 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* ===== 자동 답글 설정 창: 주기 표 · 대상 고르기 ===== */
+.tb-mkt-rp-time {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tb-block-hi);
+  font: var(--tb-body-xs);
+  word-break: keep-all;
+}
+.tb-mkt-rp-time dt {
+  color: var(--tb-text-2);
+}
+.tb-mkt-rp-time dd {
+  margin: 0;
+}
+.tb-mkt-rp-tgt {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
 }

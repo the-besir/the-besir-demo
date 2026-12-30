@@ -672,6 +672,7 @@ export const freelancerTax = (amount: number) => Math.floor((amount * 0.03) / 10
 export const EXTERNAL_ACCOUNTS = [
   { kind: 'suplex', label: '수플렉스', use: '기존 ERP 현장 · 고객 데이터 가져오기', at: 'macmini' },
   { kind: 'otondo', label: '오톤도', use: '단지 도면 · 평면 찾기 (견적 · 3D 상담)', at: 'macmini' },
+  { kind: 'litly', label: '리틀리', use: '문의 (리틀리가 적어 두는 구글 시트를 읽어 옴)', at: 'server' },
   { kind: 'ohou', label: '오늘의집', use: '시공 사례 · 상담 신청 · 리뷰', at: 'macmini' },
   { kind: 'naver_place', label: '네이버 플레이스 · 광고', use: '플레이스 순위 · 리뷰 · 광고 성과', at: 'macmini' },
   { kind: 'naver_talktalk', label: '네이버 톡톡', use: '톡톡 문의를 문의 · 상담에 자동으로', at: 'macmini' },
@@ -684,8 +685,10 @@ export const EXTERNAL_KINDS = EXTERNAL_ACCOUNTS.map((a) => a.kind) as ExternalAc
 /** 계정 상태 (ExternalAccount.status) */
 export const ACCOUNT_STATUS = {
   not_set: '연결 전',
+  checking: '확인 중',
   connected: '연결됨',
   login_failed: '로그인 실패',
+  no_access: '권한 필요',
   expired: '만료',
   revoked: '해지됨',
 } as const;
@@ -767,22 +770,42 @@ export const ROUTINES = [
 export type RoutineKey = (typeof ROUTINES)[number]['key'];
 export const ROUTINE_RUN_STATUS = { running: '도는 중', ok: '완료', skipped: '보낼 것 없음', failed: '실패' } as const;
 
-/** 게시할 곳 */
-export const SNS_PLATFORMS = { instagram: '인스타그램', threads: '스레드' } as const;
-export type SnsPlatform = keyof typeof SNS_PLATFORMS;
-export const SNS_PLATFORM_KEYS = Object.keys(SNS_PLATFORMS) as SnsPlatform[];
-/** 글자 수 한도 (인스타 캡션 2,200 · 스레드 500) */
-export const SNS_MAX_TEXT: Record<SnsPlatform, number> = { instagram: 2200, threads: 500 };
-/** 게시물 상태(화면). 승인함 상태를 합쳐 보여 준다 */
+/** 인스타 · 스레드 계정 */
+export const SNS_ACCOUNTS = { ig: '인스타그램', th: '스레드' } as const;
+export type SnsAccount = keyof typeof SNS_ACCOUNTS;
+/** 올리는 방식 (더비서 라이트 POST_CHANNEL 과 같다): 인스타 피드 · 릴스 · 스토리, 스레드 */
+export const SNS_CHANNELS = { ig: '인스타 피드', reel: '릴스', story: '스토리', th: '스레드' } as const;
+export type SnsChannel = keyof typeof SNS_CHANNELS;
+export const SNS_CHANNEL_KEYS = Object.keys(SNS_CHANNELS) as SnsChannel[];
+/** 방식마다 쓰는 계정 */
+export const SNS_CHANNEL_ACCOUNT: Record<SnsChannel, SnsAccount> = { ig: 'ig', reel: 'ig', story: 'ig', th: 'th' };
+/** 글자 수 한도 (인스타 캡션 2,200 · 스레드 500 · 스토리는 글 없음) */
+export const SNS_MAX_TEXT: Record<SnsChannel, number> = { ig: 2200, reel: 2200, story: 0, th: 500 };
+/** 게시물 상태 */
 export const SNS_STATUS = {
-  DRAFT: '작성 중',
-  PENDING: '승인 대기',
-  SCHEDULED: '예약됨',
-  POSTED: '올림',
-  FAILED: '실패',
-  REJECTED: '반려',
+  draft: '임시 저장',
+  scheduled: '예약됨',
+  publishing: '올리는 중',
+  done: '게시됨',
+  partial: '일부 실패',
+  failed: '실패',
+  canceled: '취소',
 } as const;
 export type SnsStatusKey = keyof typeof SNS_STATUS;
+/** 채널마다 올린 결과 */
+export const SNS_TARGET_STATUS = { pending: '올리는 중', done: '게시됨', failed: '실패', skipped: '건너뜀' } as const;
+export type SnsTargetStatus = keyof typeof SNS_TARGET_STATUS;
+/** 댓글 답글 상태 */
+export const SNS_REPLY_STATUS = { none: '답 안 함', posted: '답글 등록', failed: '등록 실패', skipped: '넘김' } as const;
+export type SnsReplyStatus = keyof typeof SNS_REPLY_STATUS;
+
+/** 채널별 본문: 캡션 + 해시태그 (스토리는 글 없음, 스레드는 500자). 라이트 captionFor 와 같다 */
+export function snsCaptionFor(ch: SnsChannel, caption: string, hashtags: string[]) {
+  if (ch === 'story') return '';
+  const tags = hashtags.map((h) => `#${h.replace(/^#+/, '')}`).join(' ');
+  const full = tags ? `${caption.trim()}\n\n${tags}` : caption.trim();
+  return full.slice(0, SNS_MAX_TEXT[ch]);
+}
 
 /**
  * 시공 사진 게시물 글 초안. 고객 이름이 들어가지 않게 단지명 · 지역 · 평수 · 공종만 쓴다.
